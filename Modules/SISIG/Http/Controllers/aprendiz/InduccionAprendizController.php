@@ -4,6 +4,7 @@ namespace Modules\SISIG\Http\Controllers\Aprendiz;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Schema;
 use Modules\SISIG\Entities\Modulo;
 use Modules\SISIG\Entities\Quiz;
 
@@ -38,7 +39,14 @@ class InduccionAprendizController extends Controller
         $modulos = $query->orderBy('id', 'asc')->get();
 
         $totalModulos = $modulos->count();
-        $totalConContenido = $modulos->filter(fn($m) => !empty($m->contenido_html))->count();
+        $totalConContenido = $modulos->filter(function ($m) {
+            if (Schema::hasTable('sisig_modulo_contenidos')) {
+                if ($m->contenidos()->where('estado', 'publicado')->exists()) {
+                    return true;
+                }
+            }
+            return !empty($m->contenido_html);
+        })->count();
 
         return view('sisig::aprendiz.induccion.induccion', compact(
             'modulos',
@@ -94,13 +102,23 @@ class InduccionAprendizController extends Controller
 
         $quizAsociado = $quicesConEstado->first();
 
+        $contenidosPublicados = Schema::hasTable('sisig_modulo_contenidos')
+            ? $modulo->contenidos()
+                ->where('estado', 'publicado')
+                ->orderBy('id', 'asc')
+                ->get()
+                ->filter(fn($c) => !empty(trim((string) $c->contenido_html)))
+                ->values()
+            : collect();
+
         return view('sisig::aprendiz.induccion.show', compact(
             'modulo',
             'todosModulos',
             'moduloAnterior',
             'moduloSiguiente',
             'quizAsociado',
-            'quicesConEstado'
+            'quicesConEstado',
+            'contenidosPublicados'
         ));
     }
 }

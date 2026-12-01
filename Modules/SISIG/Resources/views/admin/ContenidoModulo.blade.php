@@ -1,23 +1,27 @@
-<x-sisig::layouts.admin title="Diseñador Visual de Contenido: {{ $moduloSeleccionado->titulo }}">
-    <!-- GrapesJS CSS (Local / Offline) -->
-    <link rel="stylesheet" href="{{ asset('modules/sisig/vendor/grapesjs/grapes.min.css') }}">
-    <!-- Estilos personalizados del Constructor Visual SISIG -->
-    <link rel="stylesheet" href="{{ asset('modules/sisig/css/grapes-builder.css') }}?v={{ @filemtime(public_path('modules/sisig/css/grapes-builder.css')) }}">
-
 @php
+    $contenidoActual = $contenidoSeleccionado ?? null;
+    $targetEntity = $contenidoActual ?? $moduloSeleccionado;
+    $tituloEditor = $contenidoActual ? $contenidoActual->titulo : $moduloSeleccionado->titulo;
     $routePrefix = $routePrefix ?? (request()->is('*editor*') ? 'sisig.editor' : 'sisig.admin');
     $isEditor = $routePrefix === 'sisig.editor';
     $tabRouteName = $isEditor ? 'sisig.editor.contenido.edit' : 'sisig.admin.modulos.contenido';
     $updateRouteName = $isEditor ? 'sisig.editor.contenido.update' : 'sisig.admin.modulos.contenido.update';
     $backRouteName = $isEditor ? 'sisig.editor.contenido.index' : 'sisig.admin.modulos.index';
-    $codigoDocumento = 'SIG-MOD-' . str_pad($moduloSeleccionado->id, 2, '0', STR_PAD_LEFT);
+    $codigoDocumento = $contenidoActual
+        ? 'SIG-CONT-' . str_pad($contenidoActual->id, 2, '0', STR_PAD_LEFT)
+        : 'SIG-MOD-' . str_pad($moduloSeleccionado->id, 2, '0', STR_PAD_LEFT);
 @endphp
+<x-sisig::layouts.admin title="Diseñador Visual de Contenido: {{ $tituloEditor }}">
+    <!-- GrapesJS CSS (Local / Offline) -->
+    <link rel="stylesheet" href="{{ asset('modules/sisig/vendor/grapesjs/grapes.min.css') }}">
+    <!-- Estilos personalizados del Constructor Visual SISIG -->
+    <link rel="stylesheet" href="{{ asset('modules/sisig/css/grapes-builder.css') }}?v={{ @filemtime(public_path('modules/sisig/css/grapes-builder.css')) }}">
 
     <div class="sisig-builder-wrapper rounded-3xl overflow-hidden shadow-2xl border border-slate-700/60 animate-fade-in -mt-2">
         
         <!-- 1. BARRA SUPERIOR DE CONTROL (TOPBAR CANVA STYLE) -->
         <header class="sisig-builder-topbar">
-            <!-- Izquierda: Volver y Título del Módulo -->
+            <!-- Izquierda: Volver y Título del Contenido -->
             <div class="flex items-center gap-3">
                 <a href="{{ route($backRouteName) }}" 
                    title="Volver al catálogo" 
@@ -30,8 +34,13 @@
                         <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 bg-emerald-950/60 px-2 py-0.5 rounded-md border border-emerald-800/80">
                             {{ $codigoDocumento }}
                         </span>
+                        @if($contenidoActual)
+                            <span class="text-[10px] font-bold text-slate-300 bg-white/10 px-2 py-0.5 rounded-md truncate max-w-[140px]">
+                                {{ $moduloSeleccionado->titulo }}
+                            </span>
+                        @endif
                         <h1 class="text-sm font-bold text-white tracking-tight truncate max-w-xs md:max-w-md">
-                            {{ $moduloSeleccionado->titulo }}
+                            {{ $tituloEditor }}
                         </h1>
                     </div>
                 </div>
@@ -86,18 +95,18 @@
             <!-- Lienzo Interactivo Central (GrapesJS Canvas) -->
             <main class="flex-grow relative h-full overflow-hidden bg-slate-900">
                 <div id="gjs" 
-                     data-modulo-id="{{ $moduloSeleccionado->id }}"
-                     data-save-url="{{ route($updateRouteName, $moduloSeleccionado->id) }}"
+                     data-modulo-id="{{ $targetEntity->id }}"
+                     data-save-url="{{ route($updateRouteName, $targetEntity->id) }}"
                      data-upload-url="{{ route('sisig.editor.canvas.upload') }}"
                      data-csrf-token="{{ csrf_token() }}">
                 </div>
 
                 <!-- Almacenamiento seguro de estado y HTML sin colisión de comillas en atributos -->
                 <script type="application/json" id="sisig-canvas-state">
-                    {!! json_encode($moduloSeleccionado->canvas_state ?? null) !!}
+                    {!! json_encode($targetEntity->canvas_state ?? null) !!}
                 </script>
                 <template id="sisig-initial-html">
-                    {!! $moduloSeleccionado->contenido_html ?? '' !!}
+                    {!! $targetEntity->contenido_html ?? '' !!}
                 </template>
             </main>
 

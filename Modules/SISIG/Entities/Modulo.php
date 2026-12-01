@@ -59,6 +59,14 @@ class Modulo extends Model
     }
 
     /**
+     * Contenidos formativos asociados a este módulo SIG.
+     */
+    public function contenidos()
+    {
+        return $this->hasMany(ModuloContenido::class, 'modulo_id', 'id');
+    }
+
+    /**
      * Determina si el módulo tiene entidades, evaluaciones, editores o contenidos asociados.
      */
     public function tieneAsociaciones(): bool
@@ -73,7 +81,15 @@ class Modulo extends Model
             return true;
         }
 
-        // 3. Contenido interactivo guardado en lienzo o HTML elaborado
+        // 3. Contenidos creados asociados al módulo
+        if (
+            \Illuminate\Support\Facades\Schema::hasTable('sisig_modulo_contenidos')
+            && \Illuminate\Support\Facades\DB::table('sisig_modulo_contenidos')->where('modulo_id', $this->id)->exists()
+        ) {
+            return true;
+        }
+
+        // 4. Contenido interactivo legado guardado directamente en el módulo
         if (!empty($this->canvas_state)) {
             return true;
         }
@@ -99,6 +115,13 @@ class Modulo extends Model
         $editores = \Illuminate\Support\Facades\DB::table('editor_modulos')->where('modulo_id', $this->id)->count();
         if ($editores > 0) {
             $motivos[] = $editores . ' editor(es) asignado(s)';
+        }
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('sisig_modulo_contenidos')) {
+            $contenidos = \Illuminate\Support\Facades\DB::table('sisig_modulo_contenidos')->where('modulo_id', $this->id)->count();
+            if ($contenidos > 0) {
+                $motivos[] = $contenidos . ' contenido(s) creado(s)';
+            }
         }
 
         if (!empty($this->canvas_state) || (!empty($this->contenido_html) && trim(strip_tags($this->contenido_html)) !== '')) {

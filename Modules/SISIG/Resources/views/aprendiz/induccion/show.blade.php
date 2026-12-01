@@ -101,7 +101,37 @@
                 @endif
 
                 <div class="relative z-10">
-                    @if(!empty($modulo->contenido_html))
+                    @if(isset($contenidosPublicados) && $contenidosPublicados->isNotEmpty())
+                        <div id="pantalla-estudio-contenido" class="space-y-10">
+                            @foreach($contenidosPublicados as $idx => $contenidoItem)
+                                <article class="{{ $idx > 0 ? 'pt-8 border-t border-slate-200' : '' }} relative rounded-2xl overflow-hidden">
+                                    @if(!empty($contenidoItem->fondo_imagen))
+                                        <div class="absolute inset-0 pointer-events-none bg-center bg-cover bg-no-repeat"
+                                             style="background-image: url('{{ asset($contenidoItem->fondo_imagen) }}'); opacity: {{ ($contenidoItem->fondo_opacidad ?? 20) / 100 }}; z-index: 0;">
+                                        </div>
+                                    @endif
+
+                                    <div class="relative z-10 space-y-4">
+                                        @if($contenidosPublicados->count() > 1 || $contenidoItem->titulo !== $modulo->titulo)
+                                            <div class="pb-3 border-b border-slate-100">
+                                                <h2 class="text-lg sm:text-xl font-extrabold text-[#1A2B4C] flex items-center gap-2">
+                                                    <span class="w-2 h-2 rounded-full bg-[#33FF57] flex-shrink-0"></span>
+                                                    <span>{{ $contenidoItem->titulo }}</span>
+                                                </h2>
+                                                @if(!empty($contenidoItem->descripcion))
+                                                    <p class="text-xs text-slate-500 mt-1">{{ $contenidoItem->descripcion }}</p>
+                                                @endif
+                                            </div>
+                                        @endif
+
+                                        <div class="contenido-didactico-sig text-slate-800 leading-relaxed space-y-4">
+                                            {!! \Modules\SISIG\Helpers\HtmlSecuritySanitizer::clean($contenidoItem->contenido_html) !!}
+                                        </div>
+                                    </div>
+                                </article>
+                            @endforeach
+                        </div>
+                    @elseif(!empty($modulo->contenido_html))
                         <!-- Contenido Didáctico Formateado en HTML (Saneado contra XSS) -->
                         <div id="pantalla-estudio-contenido" class="contenido-didactico-sig text-slate-800 leading-relaxed space-y-4">
                             {!! \Modules\SISIG\Helpers\HtmlSecuritySanitizer::clean($modulo->contenido_html) !!}

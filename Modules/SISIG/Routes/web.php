@@ -77,6 +77,8 @@ Route::prefix('sisig')->name('sisig.')->group(function () {
         Route::post('/contenido', [ContenidoController::class, 'store'])->name('contenido.store');
         Route::get('/contenido/{id}/editar', [ContenidoController::class, 'edit'])->name('contenido.edit');
         Route::put('/contenido/{id}', [ContenidoController::class, 'update'])->name('contenido.update');
+        Route::patch('/contenido/{id}/estado', [ContenidoController::class, 'toggleStatus'])->name('contenido.toggleStatus');
+        Route::delete('/contenido/{id}', [ContenidoController::class, 'destroy'])->name('contenido.destroy');
 
         // Persistencia y Multimedia del Lienzo Canvas (API asíncrona)
         Route::get('/canvas/{id?}', [CanvasController::class, 'showEditor'])->name('canvas.editor');
@@ -153,9 +155,7 @@ Route::prefix('sisig')->name('sisig.')->group(function () {
     Route::middleware(['auth'])->group(function () {
         Route::get('/perfil', [PerfilusersController::class, 'index'])->name('perfil.index');
         Route::put('/perfil', [PerfilusersController::class, 'update'])->name('perfil.update');
-        Route::put('/perfil/password', [PerfilusersController::class, 'updatePassword'])
-            ->middleware('throttle:5,1')
-            ->name('perfil.password');
+        Route::put('/perfil/password', [PerfilusersController::class, 'updatePassword'])->name('perfil.password');
 
         // Endpoints directos de Canvas Interactivo
         Route::get('/modules/{id?}/canvas', [CanvasController::class, 'getState'])->name('canvas.direct.get');

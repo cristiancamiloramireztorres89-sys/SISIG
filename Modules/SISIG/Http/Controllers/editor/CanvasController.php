@@ -9,12 +9,13 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 use Modules\SISIG\Entities\InductionModule;
 use Modules\SISIG\Entities\Modulo;
+use Modules\SISIG\Entities\ModuloContenido;
 
 class CanvasController extends Controller
 {
     /**
      * Muestra la interfaz gráfica del editor interactivo documental.
-     * Redirige al editor institucional enriquecido tipo Google Docs con plantillas SIG.
+     * Resuelve el primer contenido del módulo (o crea un borrador inicial si no existe) y abre el diseñador.
      *
      * @param int|string $id
      * @return \Illuminate\Http\RedirectResponse
@@ -22,12 +23,30 @@ class CanvasController extends Controller
     public function showEditor($id = 1)
     {
         $id = request()->query('id', $id);
-        if (!is_numeric($id) || (int)$id <= 0) {
-            $primer = Modulo::first();
-            $id = $primer ? $primer->id : 1;
+        $modulo = is_numeric($id) && (int) $id > 0
+            ? Modulo::find($id)
+            : Modulo::first();
+
+        if (!$modulo) {
+            return redirect()->route('sisig.editor.contenido.index')
+                ->with('error', 'No se encontró un módulo SIG válido para abrir el diseñador.');
         }
 
-        return redirect()->route('sisig.editor.contenido.edit', $id);
+        $contenido = ModuloContenido::where('modulo_id', $modulo->id)
+            ->orderByDesc('id')
+            ->first();
+
+        if (!$contenido) {
+            $contenido = ModuloContenido::create([
+                'modulo_id'   => $modulo->id,
+                'titulo'      => $modulo->titulo,
+                'descripcion' => $modulo->descripcion,
+                'estado'      => $modulo->estado ?? 'revision',
+                'user_id'     => Auth::id(),
+            ]);
+        }
+
+        return redirect()->route('sisig.editor.contenido.edit', $contenido->id);
     }
     /**
      * Valida la petición, extrae el payload JSON ($request->input('canvas_state'))

@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Schema;
 use Modules\SISIG\Entities\Modulo;
+use Modules\SISIG\Entities\ModuloContenido;
 
 class DashboardControllerEditor extends Controller
 {
@@ -41,9 +42,9 @@ class DashboardControllerEditor extends Controller
 
         // 2. Métricas editoriales acordes al ámbito del usuario autenticado
         $totalModulos = $modulosBase->count();
-        $totalContenidos = $modulosBase->filter(function ($m) {
-            return !empty($m->contenido_html) || !empty($m->canvas_state);
-        })->count();
+        $totalContenidos = (!empty($moduloIds) && Schema::hasTable('sisig_modulo_contenidos'))
+            ? ModuloContenido::whereIn('modulo_id', $moduloIds)->count()
+            : $modulosBase->filter(fn($m) => !empty($m->contenido_html) || !empty($m->canvas_state))->count();
 
         $quicesQuery = DB::table('sisig_quices');
         if (!$isAdmin) {
@@ -81,7 +82,9 @@ class DashboardControllerEditor extends Controller
                 'orden' => $mod->id,
                 'imagen' => $mod->imagen ?? null,
                 'fondo' => $mod->fondo ?? null,
-                'contenidos_count' => (!empty($mod->contenido_html) || !empty($mod->canvas_state)) ? 1 : 0,
+                'contenidos_count' => Schema::hasTable('sisig_modulo_contenidos')
+                    ? ModuloContenido::where('modulo_id', $mod->id)->count()
+                    : ((!empty($mod->contenido_html) || !empty($mod->canvas_state)) ? 1 : 0),
                 'quiz' => $quiz,
                 'preguntas_count' => $preguntasCount,
                 'meta' => $this->getSeccionMeta($mod->titulo, $mod->id),

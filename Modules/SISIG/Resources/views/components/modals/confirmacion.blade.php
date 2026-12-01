@@ -162,8 +162,12 @@
         if (!window._accionConfirmacion) return;
 
         const btn = document.getElementById('modal-confirm-btn');
-        btn.innerHTML = '<i class="fas fa-spinner fa-spin text-xs"></i> Procesando...';
-        btn.disabled = true;
+        const btnIcon = document.getElementById('modal-confirm-btn-icon');
+        const btnLabel = document.getElementById('modal-confirm-btn-label');
+
+        if (btnIcon) btnIcon.className = 'fas fa-spinner fa-spin text-xs';
+        if (btnLabel) btnLabel.textContent = 'Procesando...';
+        if (btn) btn.disabled = true;
 
         if (typeof window._accionConfirmacion === 'function') {
             window._accionConfirmacion();
