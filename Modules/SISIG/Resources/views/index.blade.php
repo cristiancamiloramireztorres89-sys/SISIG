@@ -392,57 +392,16 @@
                 </div>
             </div>
 
-            <!-- Filtros de Categoría (Pill Buttons) -->
-            <div class="flex items-center gap-2.5 overflow-x-auto pb-2 scrollbar-none">
-                <button type="button" 
-                        onclick="filtrarPorCategoria('todos', this)" 
-                        class="filtro-btn px-5 py-2.5 rounded-full text-xs font-black transition-all bg-[#1A2B4C] text-white shadow-sm flex items-center gap-2 cursor-pointer">
-                    <i class="fas fa-th-large text-[10px]"></i>
-                    <span>Todos</span>
-                    <span class="px-2 py-0.5 rounded-full bg-white/20 text-[10px]">{{ $modulos->count() }}</span>
-                </button>
-
-                <button type="button" 
-                        onclick="filtrarPorCategoria('sst', this)" 
-                        class="filtro-btn px-5 py-2.5 rounded-full text-xs font-bold transition-all bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs flex items-center gap-2 cursor-pointer">
-                    <i class="fas fa-shield-alt text-[#39A900] text-[10px]"></i>
-                    <span>SST (ISO 45001)</span>
-                </button>
-
-                <button type="button" 
-                        onclick="filtrarPorCategoria('calidad', this)" 
-                        class="filtro-btn px-5 py-2.5 rounded-full text-xs font-bold transition-all bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs flex items-center gap-2 cursor-pointer">
-                    <i class="fas fa-award text-blue-600 text-[10px]"></i>
-                    <span>Calidad (ISO 9001)</span>
-                </button>
-
-                <button type="button" 
-                        onclick="filtrarPorCategoria('ambiental', this)" 
-                        class="filtro-btn px-5 py-2.5 rounded-full text-xs font-bold transition-all bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs flex items-center gap-2 cursor-pointer">
-                    <i class="fas fa-leaf text-emerald-600 text-[10px]"></i>
-                    <span>Ambiental (ISO 14001)</span>
-                </button>
-            </div>
-
             <!-- Cuadrícula de Tarjetas de Módulos (Cards Limpias con Portada de Alto Contraste) -->
             <div id="contenedor-modulos-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
                 @forelse($modulos as $mod)
                     @php
                         $normaLower = mb_strtolower($mod->norma ?? '');
                         $tituloLower = mb_strtolower($mod->titulo ?? '');
-                        $categoriaTag = 'general';
-                        if (str_contains($normaLower, '45001') || str_contains($tituloLower, 'sst') || str_contains($tituloLower, 'seguridad')) {
-                            $categoriaTag = 'sst';
-                        } elseif (str_contains($normaLower, '9001') || str_contains($tituloLower, 'calidad')) {
-                            $categoriaTag = 'calidad';
-                        } elseif (str_contains($normaLower, '14001') || str_contains($tituloLower, 'ambiental') || str_contains($tituloLower, 'medio')) {
-                            $categoriaTag = 'ambiental';
-                        }
                         $quicesCount = $mod->quices ? $mod->quices->where('activo', 1)->count() : 0;
                     @endphp
 
                     <div class="tarjeta-modulo-item bg-white border border-slate-200/90 hover:border-emerald-500/60 rounded-3xl overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group"
-                         data-categoria="{{ $categoriaTag }}"
                          data-busqueda="{{ $tituloLower }} {{ $normaLower }} {{ mb_strtolower($mod->descripcion ?? '') }}">
                         
                         <!-- Encabezado Visual de Tarjeta / Imagen o Logo Normal -->
@@ -792,26 +751,9 @@
 
 
     <!-- ========================================================================= -->
-    <!-- JAVASCRIPT DEL CATÁLOGO EN TIEMPO REAL (Filtro por Categorías y Búsqueda) -->
+    <!-- JAVASCRIPT DEL CATÁLOGO EN TIEMPO REAL (Búsqueda)                        -->
     <!-- ========================================================================= -->
     <script>
-        let categoriaActiva = 'todos';
-
-        function filtrarPorCategoria(categoria, btn) {
-            categoriaActiva = categoria;
-
-            // Actualizar estilo visual de los botones de filtro sobre fondo blanco
-            document.querySelectorAll('.filtro-btn').forEach(b => {
-                b.className = 'filtro-btn px-5 py-2.5 rounded-full text-xs font-bold transition-all bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 shadow-2xs flex items-center gap-2 cursor-pointer';
-            });
-
-            if (btn) {
-                btn.className = 'filtro-btn px-5 py-2.5 rounded-full text-xs font-black transition-all bg-[#1A2B4C] text-white shadow-sm flex items-center gap-2 cursor-pointer';
-            }
-
-            aplicarFiltrosCatalogo();
-        }
-
         function filtrarModulosCatalogo() {
             aplicarFiltrosCatalogo();
         }
@@ -823,13 +765,10 @@
             let visibles = 0;
 
             tarjetas.forEach(card => {
-                const cat = card.dataset.categoria || '';
                 const searchData = card.dataset.busqueda || '';
-
-                const coincideCat = (categoriaActiva === 'todos' || cat === categoriaActiva);
                 const coincideQuery = (query === '' || searchData.includes(query));
 
-                if (coincideCat && coincideQuery) {
+                if (coincideQuery) {
                     card.style.display = 'flex';
                     visibles++;
                 } else {
