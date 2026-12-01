@@ -77,6 +77,7 @@ Route::prefix('sisig')->name('sisig.')->group(function () {
         Route::post('/contenido', [ContenidoController::class, 'store'])->name('contenido.store');
         Route::get('/contenido/{id}/editar', [ContenidoController::class, 'edit'])->name('contenido.edit');
         Route::put('/contenido/{id}', [ContenidoController::class, 'update'])->name('contenido.update');
+        Route::put('/contenido/{id}/datos', [ContenidoController::class, 'updateMetadata'])->name('contenido.updateMetadata');
         Route::patch('/contenido/{id}/estado', [ContenidoController::class, 'toggleStatus'])->name('contenido.toggleStatus');
         Route::delete('/contenido/{id}', [ContenidoController::class, 'destroy'])->name('contenido.destroy');
 

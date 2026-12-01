@@ -208,6 +208,44 @@ class ContenidoController extends Controller
     }
 
     /**
+     * Actualiza los datos básicos del contenido (título, módulo SIG, estado y descripción).
+     */
+    public function updateMetadata(Request $request, $id)
+    {
+        $this->checkEditorAuthorization();
+
+        $contenido = ModuloContenido::findOrFail($id);
+        $user = auth()->user();
+
+        // Validar autorización tanto sobre el módulo actual como sobre el módulo destino
+        $this->resolveAuthorizedModulo($user, (int) $contenido->modulo_id);
+
+        $request->validate([
+            'modulo_id'   => 'required|integer|exists:sisig_modulos,id',
+            'titulo'      => 'required|string|max:255',
+            'estado'      => 'required|in:publicado,revision,inactivo',
+            'descripcion' => 'nullable|string|max:2000',
+        ]);
+
+        $moduloDestino = $this->resolveAuthorizedModulo($user, (int) $request->modulo_id);
+
+        $contenido->modulo_id = $moduloDestino->id;
+        $contenido->titulo = trim($request->titulo);
+        $contenido->estado = $request->estado;
+        $contenido->descripcion = $request->filled('descripcion') ? trim($request->descripcion) : null;
+
+        if (!$contenido->isDirty()) {
+            return redirect()->route('sisig.editor.contenido.index')
+                             ->with('info', 'No se detectaron modificaciones en el contenido.');
+        }
+
+        $contenido->save();
+
+        return redirect()->route('sisig.editor.contenido.index')
+                         ->with('success', 'Contenido "' . ucfirst($contenido->titulo) . '" actualizado exitosamente.');
+    }
+
+    /**
      * Conmuta el estado de un contenido entre inactivo y activo (publicado o en revisión).
      */
     public function toggleStatus(Request $request, $id)

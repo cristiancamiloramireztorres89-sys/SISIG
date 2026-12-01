@@ -245,6 +245,19 @@
                                             <span>Contenido</span>
                                         </a>
 
+                                        <!-- Editar datos del contenido (Título, Módulo, Estado, Descripción) -->
+                                        <button type="button"
+                                                onclick="abrirModalEditarContenidoEditor(this)"
+                                                data-update-url="{{ route('sisig.editor.contenido.updateMetadata', $contenido->id) }}"
+                                                data-modulo-id="{{ $contenido->modulo_id }}"
+                                                data-titulo="{{ $contenido->titulo }}"
+                                                data-estado="{{ $contenido->estado }}"
+                                                data-descripcion="{{ $contenido->descripcion ?? '' }}"
+                                                title="Editar título, módulo, estado o descripción"
+                                                class="w-8 h-8 rounded-full bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 hover:text-slate-900 flex items-center justify-center shadow-2xs transition-all cursor-pointer">
+                                            <i class="fas fa-edit text-xs"></i>
+                                        </button>
+
                                         <!-- Desactivar / Reactivar contenido (Exclusivo Editor) -->
                                         <form id="form-toggle-contenido-{{ $contenido->id }}" action="{{ route('sisig.editor.contenido.toggleStatus', $contenido->id) }}" method="POST" class="m-0 p-0 inline">
                                             @csrf
@@ -388,7 +401,96 @@
         </div>
     </div>
 
+    <!-- Modal Editar Datos del Contenido -->
+    <div id="modalEditarContenidoEditor" class="fixed inset-0 z-[100] hidden flex items-center justify-center p-4">
+        <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm transition-opacity cursor-pointer" onclick="cerrarModalEditarContenidoEditor()"></div>
+
+        <div class="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200 animate-scale-in max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+                <div class="flex items-center gap-3">
+                    <i class="fas fa-edit text-2xl text-sena-green"></i>
+                    <div>
+                        <h3 class="text-base font-bold text-slate-800">Editar Contenido</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">Modifica el título, módulo SIG, estado y descripción</p>
+                    </div>
+                </div>
+                <button type="button" onclick="cerrarModalEditarContenidoEditor()" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors cursor-pointer flex-shrink-0" title="Cerrar modal">
+                    <i class="fas fa-times text-sm leading-none"></i>
+                </button>
+            </div>
+
+            <form id="formEditarContenidoEditor" action="" method="POST" class="mt-5 space-y-4">
+                @csrf
+                @method('PUT')
+
+                <div>
+                    <label for="edit-contenido-modulo-id" class="text-xs font-bold text-slate-700 block mb-1">Módulo SIG al que pertenece *</label>
+                    <select name="modulo_id" id="edit-contenido-modulo-id" required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-sena-green focus:ring-2 focus:ring-sena-green/20 outline-none transition-all cursor-pointer">
+                        @foreach($modulos as $modulo)
+                            <option value="{{ $modulo->id }}"
+                                    data-titulo="{{ $modulo->titulo }}"
+                                    data-norma="{{ $modulo->norma ?: 'SIG Institucional' }}"
+                                    data-imagen="{{ $modulo->imagen ? asset($modulo->imagen) : '' }}"
+                                    data-icon="{{ $modulo->icon_class ?? 'fas fa-layer-group' }}">
+                                {{ $modulo->titulo }}{{ $modulo->norma ? ' (' . $modulo->norma . ')' : '' }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <!-- Vista previa automática del logo del módulo seleccionado -->
+                <div id="edit-preview-modulo-logo-box" class="hidden p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center gap-3">
+                    <div id="edit-preview-modulo-logo-wrapper" class="w-11 h-11 rounded-full bg-[#1A2B4C] text-white flex items-center justify-center overflow-hidden flex-shrink-0 border border-slate-300 shadow-xs">
+                        <i class="fas fa-layer-group text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs font-bold text-slate-800 truncate" id="edit-preview-modulo-titulo">Módulo SIG</p>
+                        <p class="text-[11px] text-slate-500 truncate" id="edit-preview-modulo-norma">Logo automático del módulo</p>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="edit-contenido-titulo" class="text-xs font-bold text-slate-700 block mb-1">Título del Contenido *</label>
+                    <input type="text" name="titulo" id="edit-contenido-titulo" required
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-sena-green focus:ring-2 focus:ring-sena-green/20 outline-none transition-all">
+                </div>
+
+                <div>
+                    <label for="edit-contenido-estado" class="text-xs font-bold text-slate-700 block mb-1">Estado de publicación *</label>
+                    <select name="estado" id="edit-contenido-estado" required
+                            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-sena-green focus:ring-2 focus:ring-sena-green/20 outline-none transition-all cursor-pointer">
+                        <option value="revision">En Revisión (Borrador de trabajo)</option>
+                        <option value="publicado">Publicado (Visible para aprendices)</option>
+                        <option value="inactivo">Inactivo (Oculto)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label for="edit-contenido-descripcion" class="text-xs font-bold text-slate-700 block mb-1">Descripción breve del contenido</label>
+                    <textarea name="descripcion" id="edit-contenido-descripcion" rows="3"
+                              placeholder="Resume brevemente la temática o alcance de este contenido..."
+                              class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-sena-green focus:ring-2 focus:ring-sena-green/20 outline-none transition-all resize-y"></textarea>
+                </div>
+
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="cerrarModalEditarContenidoEditor()"
+                            class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer">
+                        Cancelar
+                    </button>
+                    <button type="submit"
+                            class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-[#1A2B4C] bg-[#33FF57] hover:bg-[#2ae049] shadow-md shadow-emerald-500/20 transition-all transform hover:-translate-y-0.5 cursor-pointer">
+                        <i class="fas fa-save text-xs text-[#1A2B4C]"></i>
+                        <span>Guardar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <script>
+        let contenidoOriginalSnapshot = '';
+
         function abrirModalCrearContenidoEditor() {
             document.getElementById('modalCrearContenidoEditor').classList.remove('hidden');
             if (window.lockBodyScroll) window.lockBodyScroll(true);
@@ -399,6 +501,37 @@
             if (window.lockBodyScroll) window.lockBodyScroll(false);
         }
 
+        function actualizarPreviewLogoModulo(selectEl, boxEl, wrapperEl, titleEl, normaEl) {
+            if (!selectEl || !boxEl) return;
+            const option = selectEl.options[selectEl.selectedIndex];
+            if (!option || !option.value) {
+                boxEl.classList.add('hidden');
+                return;
+            }
+
+            const imgSrc = option.dataset.imagen || '';
+            const iconClass = option.dataset.icon || 'fas fa-layer-group';
+            const titulo = option.dataset.titulo || '';
+            const norma = option.dataset.norma || 'SIG Institucional';
+
+            wrapperEl.innerHTML = '';
+            if (imgSrc) {
+                const img = document.createElement('img');
+                img.src = imgSrc;
+                img.alt = titulo;
+                img.className = 'w-full h-full object-cover';
+                wrapperEl.appendChild(img);
+            } else {
+                const icon = document.createElement('i');
+                icon.className = iconClass + ' text-sm';
+                wrapperEl.appendChild(icon);
+            }
+
+            titleEl.textContent = titulo;
+            normaEl.textContent = 'Logo automático del módulo • ' + norma;
+            boxEl.classList.remove('hidden');
+        }
+
         const selectModuloContenido = document.getElementById('editor-contenido-modulo-id');
         const previewLogoBox = document.getElementById('preview-modulo-logo-box');
         const previewLogoWrapper = document.getElementById('preview-modulo-logo-wrapper');
@@ -407,30 +540,65 @@
 
         if (selectModuloContenido) {
             selectModuloContenido.addEventListener('change', function() {
-                const option = this.options[this.selectedIndex];
-                if (!option || !option.value || !previewLogoBox) return;
+                actualizarPreviewLogoModulo(this, previewLogoBox, previewLogoWrapper, previewModuloTitulo, previewModuloNorma);
+            });
+        }
 
-                const imgSrc = option.dataset.imagen || '';
-                const iconClass = option.dataset.icon || 'fas fa-layer-group';
-                const titulo = option.dataset.titulo || '';
-                const norma = option.dataset.norma || 'SIG Institucional';
+        const editFormContenido = document.getElementById('formEditarContenidoEditor');
+        const editSelectModulo = document.getElementById('edit-contenido-modulo-id');
+        const editPreviewLogoBox = document.getElementById('edit-preview-modulo-logo-box');
+        const editPreviewLogoWrapper = document.getElementById('edit-preview-modulo-logo-wrapper');
+        const editPreviewModuloTitulo = document.getElementById('edit-preview-modulo-titulo');
+        const editPreviewModuloNorma = document.getElementById('edit-preview-modulo-norma');
+        const editInputTitulo = document.getElementById('edit-contenido-titulo');
+        const editSelectEstado = document.getElementById('edit-contenido-estado');
+        const editTextareaDesc = document.getElementById('edit-contenido-descripcion');
 
-                previewLogoWrapper.innerHTML = '';
-                if (imgSrc) {
-                    const img = document.createElement('img');
-                    img.src = imgSrc;
-                    img.alt = titulo;
-                    img.className = 'w-full h-full object-cover';
-                    previewLogoWrapper.appendChild(img);
-                } else {
-                    const icon = document.createElement('i');
-                    icon.className = iconClass + ' text-sm';
-                    previewLogoWrapper.appendChild(icon);
+        function getContenidoFormSnapshot() {
+            return JSON.stringify({
+                modulo_id: editSelectModulo ? editSelectModulo.value : '',
+                titulo: editInputTitulo ? editInputTitulo.value.trim() : '',
+                estado: editSelectEstado ? editSelectEstado.value : '',
+                descripcion: editTextareaDesc ? editTextareaDesc.value.trim() : '',
+            });
+        }
+
+        function abrirModalEditarContenidoEditor(btn) {
+            if (!btn || !editFormContenido) return;
+
+            editFormContenido.action = btn.dataset.updateUrl || '';
+            if (editSelectModulo) editSelectModulo.value = btn.dataset.moduloId || '';
+            if (editInputTitulo) editInputTitulo.value = btn.dataset.titulo || '';
+            if (editSelectEstado) editSelectEstado.value = btn.dataset.estado || 'revision';
+            if (editTextareaDesc) editTextareaDesc.value = btn.dataset.descripcion || '';
+
+            actualizarPreviewLogoModulo(editSelectModulo, editPreviewLogoBox, editPreviewLogoWrapper, editPreviewModuloTitulo, editPreviewModuloNorma);
+            contenidoOriginalSnapshot = getContenidoFormSnapshot();
+
+            document.getElementById('modalEditarContenidoEditor').classList.remove('hidden');
+            if (window.lockBodyScroll) window.lockBodyScroll(true);
+        }
+
+        function cerrarModalEditarContenidoEditor() {
+            document.getElementById('modalEditarContenidoEditor').classList.add('hidden');
+            if (window.lockBodyScroll) window.lockBodyScroll(false);
+        }
+
+        if (editSelectModulo) {
+            editSelectModulo.addEventListener('change', function() {
+                actualizarPreviewLogoModulo(this, editPreviewLogoBox, editPreviewLogoWrapper, editPreviewModuloTitulo, editPreviewModuloNorma);
+            });
+        }
+
+        if (editFormContenido) {
+            editFormContenido.addEventListener('submit', function(e) {
+                if (contenidoOriginalSnapshot && getContenidoFormSnapshot() === contenidoOriginalSnapshot) {
+                    e.preventDefault();
+                    cerrarModalEditarContenidoEditor();
+                    if (window.mostrarAlertaBanner) {
+                        window.mostrarAlertaBanner('No se detectaron modificaciones en el contenido.', 'info');
+                    }
                 }
-
-                previewModuloTitulo.textContent = titulo;
-                previewModuloNorma.textContent = 'Logo automático del módulo • ' + norma;
-                previewLogoBox.classList.remove('hidden');
             });
         }
 
@@ -476,12 +644,16 @@
         if (selectSeccion) selectSeccion.addEventListener('change', filtrarModulos);
         if (selectEstado) selectEstado.addEventListener('change', filtrarModulos);
 
-        // Cerrar modal al presionar Escape
+        // Cerrar modales al presionar Escape
         document.addEventListener('keydown', function(e) {
             if (e.key === 'Escape') {
-                const modal = document.getElementById('modalCrearContenidoEditor');
-                if (modal && !modal.classList.contains('hidden')) {
+                const modalCrear = document.getElementById('modalCrearContenidoEditor');
+                if (modalCrear && !modalCrear.classList.contains('hidden')) {
                     cerrarModalCrearContenidoEditor();
+                }
+                const modalEditar = document.getElementById('modalEditarContenidoEditor');
+                if (modalEditar && !modalEditar.classList.contains('hidden')) {
+                    cerrarModalEditarContenidoEditor();
                 }
             }
         });
