@@ -666,8 +666,10 @@
                 html += `<div class="space-y-1.5 pt-1">`;
                 const opciones = item.opciones || [];
                 opciones.forEach(op => {
-                    const selId = item.opcion_seleccionada ? item.opcion_seleccionada.id_opcion : null;
-                    const esLaMarcada = (selId == op.id_opcion);
+                    const selectedIds = Array.isArray(item.opciones_seleccionadas_ids)
+                        ? item.opciones_seleccionadas_ids.map(Number)
+                        : (item.opcion_seleccionada && item.opcion_seleccionada.id_opcion ? [Number(item.opcion_seleccionada.id_opcion)] : []);
+                    const esLaMarcada = selectedIds.includes(Number(op.id_opcion));
                     const esLaCorrecta = op.es_correcta;
 
                     let bgClass = 'bg-white border-slate-200 text-slate-700';
