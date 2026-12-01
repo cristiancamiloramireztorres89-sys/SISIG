@@ -515,20 +515,14 @@
                     <textarea name="descripcion" id="edit-modulo-descripcion" rows="3" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-sena-green focus:ring-2 focus:ring-sena-green/20 outline-none transition-all resize-y"></textarea>
                 </div>
 
-                <div class="flex items-center justify-between gap-3 pt-4 border-t border-slate-100">
-                    <button type="button" id="btn-eliminar-desde-modal" class="text-rose-500 hover:text-rose-700 hover:bg-rose-50 px-3 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer">
-                        <i class="fas fa-trash-alt text-xs"></i>
-                        <span>Eliminar</span>
+                <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                    <button type="button" onclick="cerrarModalEditarModulo()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer">
+                        Cancelar
                     </button>
-                    <div class="flex items-center gap-2">
-                        <button type="button" onclick="cerrarModalEditarModulo()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 transition-all cursor-pointer">
-                            Cancelar
-                        </button>
-                        <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-[#1A2B4C] bg-[#33FF57] hover:bg-[#2ae049] shadow-md shadow-emerald-500/20 transition-all transform hover:-translate-y-0.5 cursor-pointer">
-                            <i class="fas fa-save text-xs text-[#1A2B4C]"></i>
-                            <span>Guardar Cambios</span>
-                        </button>
-                    </div>
+                    <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-[#1A2B4C] bg-[#33FF57] hover:bg-[#2ae049] shadow-md shadow-emerald-500/20 transition-all transform hover:-translate-y-0.5 cursor-pointer">
+                        <i class="fas fa-save text-xs text-[#1A2B4C]"></i>
+                        <span>Guardar</span>
+                    </button>
                 </div>
             </form>
         </div>
@@ -652,22 +646,6 @@
             }
 
             moduloOriginalSnapshot = JSON.stringify(getModuloFormData());
-
-            // Configurar botón desactivar/reactivar dentro del modal de edición
-            const btnToggleModal = document.getElementById('btn-eliminar-desde-modal');
-            if (btnToggleModal) {
-                if (modulo.estado === 'inactivo') {
-                    btnToggleModal.className = "text-emerald-600 hover:text-emerald-800 hover:bg-emerald-50 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer";
-                    btnToggleModal.innerHTML = '<i class="fas fa-check text-xs"></i><span>Reactivar Módulo</span>';
-                } else {
-                    btnToggleModal.className = "text-amber-600 hover:text-amber-800 hover:bg-amber-50 px-3.5 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer";
-                    btnToggleModal.innerHTML = '<i class="fas fa-ban text-xs"></i><span>Desactivar Módulo</span>';
-                }
-                btnToggleModal.onclick = function() {
-                    cerrarModalEditarModulo();
-                    confirmarToggleModulo(`form-toggle-modulo-${modulo.id}`, modulo.titulo, modulo.estado);
-                };
-            }
 
             modal.classList.remove('hidden');
             if (window.lockBodyScroll) window.lockBodyScroll(true);
