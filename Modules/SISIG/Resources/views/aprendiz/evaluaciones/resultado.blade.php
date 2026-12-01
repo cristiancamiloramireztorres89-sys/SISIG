@@ -233,7 +233,8 @@
                             <div class="space-y-2 pt-2">
                                 @foreach($det->opciones as $opc)
                                     @php
-                                        $esLaMarcada = $det->opcion_seleccionada && $det->opcion_seleccionada->id_opcion == $opc->id_opcion;
+                                        $selectedIdsList = $det->opciones_seleccionadas_ids ?? ($det->opcion_seleccionada ? [$det->opcion_seleccionada->id_opcion] : []);
+                                        $esLaMarcada = in_array((int) $opc->id_opcion, array_map('intval', $selectedIdsList));
                                         $esLaCorrecta = $opc->es_correcta == 1;
                                     @endphp
 

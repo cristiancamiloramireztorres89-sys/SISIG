@@ -254,7 +254,7 @@
                                            class="px-3.5 py-1.5 rounded-full text-xs font-black text-[#1A2B4C] bg-[#33FF57] hover:bg-[#2ae049] shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                                            title="Editar contenido interactivo del módulo">
                                             <i class="fas fa-pencil-alt text-xs text-[#1A2B4C]"></i>
-                                            <span>Editar Contenido</span>
+                                            <span>Contenido</span>
                                         </a>
 
                                         <button type="button" 

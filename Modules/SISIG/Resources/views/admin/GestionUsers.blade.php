@@ -154,7 +154,7 @@
                     <tbody id="users-table-body" class="divide-y divide-slate-100">
                         @forelse($usersData as $u)
                             <tr class="user-row hover:bg-slate-50/80 transition-colors {{ !$u->is_active ? 'opacity-65 bg-slate-50/40' : '' }}" 
-                                data-name="{{ strtolower($u->full_name . ' ' . $u->name . ' ' . $u->nickname) }}"
+                                data-name="{{ strtolower(trim(($u->full_name ?: $u->name) . ' ' . ($u->nickname ?? ''))) }}"
                                 data-email="{{ strtolower($u->email) }}"
                                 data-document="{{ $u->document_number }}"
                                 data-role="{{ $u->rol_slug ?? 'sin_rol' }}"

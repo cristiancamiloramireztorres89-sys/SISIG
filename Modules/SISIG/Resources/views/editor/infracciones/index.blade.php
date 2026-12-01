@@ -214,7 +214,7 @@
                                 <!-- Botón Ver Detalle -->
                                 <td class="py-3.5 px-4 text-right">
                                     <button type="button"
-                                            onclick='abrirModalInfraccion(@json($item))'
+                                            onclick="abrirModalInfraccion({{ $item->id_resultado }})"
                                             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 hover:text-rose-700 hover:border-rose-200 hover:bg-rose-50 transition-all text-xs font-bold shadow-xs cursor-pointer"
                                             title="Ver bitácora de auditoría">
                                         <i class="fas fa-eye text-xs"></i>
@@ -380,8 +380,20 @@
             applySearch();
         });
 
+        // Diccionario reactivo de infracciones por id_resultado
+        const infraccionesData = @json($infraccionesList->keyBy('id_resultado'));
+
         // Control del Modal de Auditoría
-        function abrirModalInfraccion(item) {
+        function abrirModalInfraccion(idOrItem) {
+            let item = idOrItem;
+            if (typeof idOrItem === 'number' || typeof idOrItem === 'string') {
+                item = (typeof infraccionesData !== 'undefined' && infraccionesData[idOrItem]) ? infraccionesData[idOrItem] : null;
+            }
+            if (!item) {
+                console.error("No se encontró la información de la infracción:", idOrItem);
+                return;
+            }
+
             const avatarContainer = document.getElementById('modal-inf-avatar');
             if (item.avatar_url) {
                 avatarContainer.innerHTML = `<img src="${item.avatar_url}" alt="${item.aprendiz || ''}" class="w-full h-full object-cover">`;
@@ -389,11 +401,11 @@
                 avatarContainer.innerHTML = `<div class="w-full h-full bg-slate-200 text-slate-400 flex items-center justify-center text-sm"><i class="fas fa-user"></i></div>`;
             }
             document.getElementById('modal-inf-nombre').textContent = item.aprendiz || 'Sin nombre';
-            document.getElementById('modal-inf-sub').textContent = item.quiz + ' · ' + (item.modulo || 'Módulo SIG');
+            document.getElementById('modal-inf-sub').textContent = (item.quiz || 'Evaluación') + ' · ' + (item.modulo || 'Módulo SIG');
             document.getElementById('modal-inf-motivo').textContent = item.motivo_anulacion || 'Infracciones anti-trampa detectadas.';
             document.getElementById('modal-inf-doc').textContent = item.documento || 'N/A';
             document.getElementById('modal-inf-ficha').textContent = item.ficha || 'Sin asignar';
-            document.getElementById('modal-inf-faltas').textContent = (item.infracciones_count || 0) + ' infracciones';
+            document.getElementById('modal-inf-faltas').textContent = (item.infracciones_count || 0) + (item.infracciones_count === 1 ? ' infracción' : ' infracciones');
             document.getElementById('modal-inf-fecha').textContent = item.fecha || 'N/A';
 
             const container = document.getElementById('modal-inf-eventos');
@@ -407,10 +419,10 @@
                             </span>
                             <div class="flex-1 min-w-0">
                                 <div class="flex items-center justify-between">
-                                    <span class="font-bold text-slate-800 text-xs">${det.evento}</span>
-                                    <span class="text-[10px] text-slate-400 font-mono">${det.hora}</span>
+                                    <span class="font-bold text-slate-800 text-xs">${det.evento || det.tipo || 'Incidencia'}</span>
+                                    <span class="text-[10px] text-slate-400 font-mono">${det.hora || ''}</span>
                                 </div>
-                                <p class="text-[11px] text-slate-500 mt-0.5">${det.detalle}</p>
+                                <p class="text-[11px] text-slate-500 mt-0.5">${det.detalle || ''}</p>
                             </div>
                         </div>
                     `;
@@ -420,7 +432,7 @@
                 container.innerHTML = `
                     <div class="py-4 text-center text-slate-400 text-xs">
                         <i class="fas fa-info-circle mb-1 block"></i>
-                        El examen fue anulado directamente por violar los parámetros de seguridad.
+                        ${item.motivo_anulacion || 'El examen fue anulado directamente por violar los parámetros de seguridad.'}
                     </div>
                 `;
             }
@@ -439,14 +451,22 @@
                 cerrarModalInfraccion();
             }
         });
+    </script>
 
     <!-- Librería SheetJS para exportación nativa a Microsoft Excel (.xlsx) -->
     <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
     <script>
-        // Función de exportación a archivo nativo .xlsx
+        // Función de exportación a archivo nativo .xlsx con fallback universal offline
         function exportarTablaExcel(tablaId, nombreArchivo) {
             const tablaOriginal = document.getElementById(tablaId);
-            if (!tablaOriginal) return;
+            if (!tablaOriginal) {
+                if (window.mostrarAlertaBanner) {
+                    window.mostrarAlertaBanner('No se encontró la tabla de datos para exportar.', 'error');
+                } else {
+                    alert('No se encontró la tabla de datos para exportar.');
+                }
+                return;
+            }
 
             // Clonar la tabla para preparar datos limpios
             const tablaClon = tablaOriginal.cloneNode(true);
@@ -459,7 +479,7 @@
                     return;
                 }
 
-                // Omitir última columna de acciones
+                // Omitir última columna de acciones (Detalle / Auditoría)
                 const celdas = fila.querySelectorAll('th, td');
                 if (celdas.length > 0) {
                     celdas[celdas.length - 1].remove();
@@ -472,33 +492,54 @@
                 });
             });
 
-            // Convertir tabla a libro Excel nativo
-            const libroExcel = XLSX.utils.table_to_book(tablaClon, { 
-                sheet: "Auditoría Infracciones", 
-                raw: true 
-            });
+            const fechaHoy = new Date().toISOString().slice(0, 10);
+            const nombreFinal = (nombreArchivo || 'Auditoria_Infracciones_SISIG') + '_' + fechaHoy;
 
-            // Autoajustar el ancho de las columnas
-            const hoja = libroExcel.Sheets["Auditoría Infracciones"];
-            if (hoja && hoja['!ref']) {
-                const rango = XLSX.utils.decode_range(hoja['!ref']);
-                let anchos = [];
-                for (let C = rango.s.c; C <= rango.e.c; ++C) {
-                    let maxLong = 12;
-                    for (let R = rango.s.r; R <= rango.e.r; ++R) {
-                        const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
-                        const celda = hoja[cellAddress];
-                        if (celda && celda.v) {
-                            maxLong = Math.max(maxLong, String(celda.v).length + 3);
+            // Si SheetJS (XLSX) está disponible, generar XLSX nativo
+            if (typeof XLSX !== 'undefined') {
+                const libroExcel = XLSX.utils.table_to_book(tablaClon, { 
+                    sheet: "Auditoría Infracciones", 
+                    raw: true 
+                });
+
+                // Autoajustar el ancho de las columnas
+                const hoja = libroExcel.Sheets["Auditoría Infracciones"];
+                if (hoja && hoja['!ref']) {
+                    const rango = XLSX.utils.decode_range(hoja['!ref']);
+                    let anchos = [];
+                    for (let C = rango.s.c; C <= rango.e.c; ++C) {
+                        let maxLong = 14;
+                        for (let R = rango.s.r; R <= rango.e.r; ++R) {
+                            const cellAddress = XLSX.utils.encode_cell({ r: R, c: C });
+                            const celda = hoja[cellAddress];
+                            if (celda && celda.v) {
+                                maxLong = Math.max(maxLong, String(celda.v).length + 3);
+                            }
                         }
+                        anchos.push({ wch: Math.min(maxLong, 45) });
                     }
-                    anchos.push({ wch: Math.min(maxLong, 40) });
+                    hoja['!cols'] = anchos;
                 }
-                hoja['!cols'] = anchos;
-            }
 
-            // Descargar el archivo con extensión .xlsx
-            XLSX.writeFile(libroExcel, nombreArchivo + '.xlsx');
+                // Descargar el archivo con extensión .xlsx
+                XLSX.writeFile(libroExcel, nombreFinal + '.xlsx');
+                if (window.mostrarAlertaBanner) {
+                    window.mostrarAlertaBanner('Reporte de auditoría exportado exitosamente en Excel (.xlsx).', 'success');
+                }
+            } else {
+                // Fallback 100% nativo offline: Generar archivo Excel (.xls) HTML compatible
+                const htmlTable = '<html><head><meta charset="utf-8"><style>th{background-color:#00324D;color:#FFFFFF;font-weight:bold;border:1px solid #BDC3C7;padding:6px;}td{border:1px solid #BDC3C7;padding:6px;}</style></head><body>' + tablaClon.outerHTML + '</body></html>';
+                const blob = new Blob([htmlTable], { type: 'application/vnd.ms-excel;charset=utf-8' });
+                const enlace = document.createElement('a');
+                enlace.href = URL.createObjectURL(blob);
+                enlace.download = nombreFinal + '.xls';
+                document.body.appendChild(enlace);
+                enlace.click();
+                document.body.removeChild(enlace);
+                if (window.mostrarAlertaBanner) {
+                    window.mostrarAlertaBanner('Reporte de auditoría descargado exitosamente (.xls).', 'success');
+                }
+            }
         }
     </script>
 </x-sisig::layouts.editor>

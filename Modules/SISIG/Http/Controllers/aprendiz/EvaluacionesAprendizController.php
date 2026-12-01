@@ -390,11 +390,32 @@ class EvaluacionesAprendizController extends Controller
         $detallesRevisionPersistible = [];
 
         foreach ($quiz->preguntas as $pregunta) {
-            $opcionSeleccionadaId = $respuestasUsuario[$pregunta->id_pregunta] ?? null;
-            $opcionCorrecta = $pregunta->opciones->firstWhere('es_correcta', 1);
-            $opcionSeleccionada = $pregunta->opciones->firstWhere('id_opcion', $opcionSeleccionadaId);
+            $respuestaCruda = $respuestasUsuario[$pregunta->id_pregunta] ?? null;
+            $selectedIds = collect(is_array($respuestaCruda) ? $respuestaCruda : ($respuestaCruda !== null && $respuestaCruda !== '' ? [$respuestaCruda] : []))
+                ->map(fn($id) => (int) $id)
+                ->filter(fn($id) => $id > 0)
+                ->unique()
+                ->sort()
+                ->values()
+                ->all();
 
-            $esCorrecta = $opcionSeleccionada && $opcionSeleccionada->es_correcta == 1;
+            $opcionesCorrectas = $pregunta->opciones->where('es_correcta', 1);
+            $correctIds = $opcionesCorrectas->pluck('id_opcion')
+                ->map(fn($id) => (int) $id)
+                ->sort()
+                ->values()
+                ->all();
+
+            $opcionesSeleccionadas = $pregunta->opciones->whereIn('id_opcion', $selectedIds)->values();
+            $opcionSeleccionada = $opcionesSeleccionadas->first();
+            $opcionCorrecta = $opcionesCorrectas->first();
+
+            if ($pregunta->tipo === 'seleccion_multiple') {
+                $esCorrecta = !empty($correctIds) && ($selectedIds === $correctIds);
+            } else {
+                $esCorrecta = $opcionSeleccionada && $opcionSeleccionada->es_correcta == 1;
+            }
+
             if ($esCorrecta) {
                 $respuestasCorrectas++;
             }
@@ -411,6 +432,7 @@ class EvaluacionesAprendizController extends Controller
                 'id_pregunta' => $pregunta->id_pregunta,
                 'pregunta' => $pregunta->pregunta,
                 'opciones' => $opcionesArray,
+                'opciones_seleccionadas_ids' => $selectedIds,
                 'opcion_seleccionada' => $opcionSeleccionada ? [
                     'id_opcion' => $opcionSeleccionada->id_opcion,
                     'opcion' => $opcionSeleccionada->opcion
@@ -426,6 +448,7 @@ class EvaluacionesAprendizController extends Controller
             $detallesRevision[] = (object) [
                 'pregunta' => $pregunta->pregunta,
                 'opciones' => $pregunta->opciones,
+                'opciones_seleccionadas_ids' => $selectedIds,
                 'opcion_seleccionada' => $opcionSeleccionada,
                 'opcion_correcta' => $opcionCorrecta,
                 'es_correcta' => $esCorrecta,
@@ -516,6 +539,7 @@ class EvaluacionesAprendizController extends Controller
                 $detallesRevision[] = (object) [
                     'pregunta' => $item['pregunta'] ?? '',
                     'opciones' => $opcionesCollect,
+                    'opciones_seleccionadas_ids' => $item['opciones_seleccionadas_ids'] ?? ($opcSel && $opcSel->id_opcion ? [(int) $opcSel->id_opcion] : []),
                     'opcion_seleccionada' => $opcSel,
                     'opcion_correcta' => $opcCor,
                     'es_correcta' => !empty($item['es_correcta']),
