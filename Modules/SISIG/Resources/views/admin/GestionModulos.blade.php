@@ -193,7 +193,7 @@
                                                 <i class="{{ $modulo->icon_class ?? 'fas fa-layer-group' }}"></i>
                                             </div>
                                         @endif
-                                        <span class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold text-slate-100">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-white/15 border border-white/20 text-[10px] font-bold text-slate-100 max-w-[155px] truncate" title="{{ $modulo->norma ?: 'SIG Institucional' }}">
                                             {{ $modulo->norma ?: 'SIG Institucional' }}
                                         </span>
                                     </div>
@@ -221,7 +221,7 @@
 
                                 <!-- Título y Norma en texto blanco hiperlegible -->
                                 <h3 class="font-extrabold text-white text-lg tracking-tight leading-snug" style="color: #ffffff !important;">{{ $modulo->titulo }}</h3>
-                                <p class="text-xs text-slate-200 font-medium mt-0.5" style="color: #e2e8f0 !important;"><i class="fas fa-tags text-slate-300 mr-1"></i> {{ $modulo->norma ?? 'Norma Institucional SIG' }}</p>
+                                <p class="text-xs text-slate-200 font-medium mt-0.5 truncate" title="{{ $modulo->norma ?? 'Norma Institucional SIG' }}" style="color: #e2e8f0 !important;"><i class="fas fa-tags text-slate-300 mr-1"></i> {{ $modulo->norma ?? 'Norma Institucional SIG' }}</p>
                             </div>
 
                             <!-- 2. Cuerpo de la Tarjeta (Blanco con datos de SISIG 100% intactos) -->
@@ -384,6 +384,16 @@
                 </div>
 
                 <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold text-slate-700">Norma / Etiqueta SIG <span class="text-slate-400 font-normal">(Opcional, máx. 30 caracteres)</span></label>
+                        <span id="crear-norma-counter" class="text-[11px] font-bold text-slate-400">0/30</span>
+                    </div>
+                    <input type="text" name="norma" id="crear-modulo-norma" maxlength="30" placeholder="Ej. ISO 9001:2015 (vacío = SIG Institucional)" 
+                           oninput="actualizarContadorNorma('crear-modulo-norma', 'crear-norma-counter')"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-sena-green focus:ring-2 focus:ring-sena-green/20 outline-none transition-all">
+                </div>
+
+                <div>
                     <label class="text-xs font-bold text-slate-700 block mb-1">Estado de Publicación *</label>
                     <select name="estado" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-sena-green focus:ring-2 focus:ring-sena-green/20 outline-none transition-all cursor-pointer">
                         <option value="publicado">Publicado (Visible para aprendices)</option>
@@ -495,6 +505,16 @@
                 </div>
 
                 <div class="text-left">
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="text-xs font-bold text-slate-700">Norma / Etiqueta SIG <span class="text-slate-400 font-normal">(Opcional, máx. 30 caracteres)</span></label>
+                        <span id="edit-norma-counter" class="text-[11px] font-bold text-slate-400">0/30</span>
+                    </div>
+                    <input type="text" name="norma" id="edit-modulo-norma" maxlength="30" placeholder="Ej. ISO 9001:2015 (vacío = SIG Institucional)" 
+                           oninput="actualizarContadorNorma('edit-modulo-norma', 'edit-norma-counter')"
+                           class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-sena-green focus:ring-2 focus:ring-sena-green/20 outline-none transition-all">
+                </div>
+
+                <div class="text-left">
                     <label class="text-xs font-bold text-slate-700 block mb-1">Estado de Publicación *</label>
                     <select name="estado" id="edit-modulo-estado" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs sm:text-sm focus:bg-white focus:border-sena-green focus:ring-2 focus:ring-sena-green/20 outline-none transition-all cursor-pointer">
                         <option value="publicado">Publicado (Visible)</option>
@@ -583,10 +603,23 @@
         function getModuloFormData() {
             return {
                 titulo: document.getElementById('edit-modulo-titulo').value.trim(),
+                norma: document.getElementById('edit-modulo-norma').value.trim(),
                 estado: document.getElementById('edit-modulo-estado').value,
                 descripcion: document.getElementById('edit-modulo-descripcion').value.trim(),
                 imagen_recortada: document.getElementById('edit-modulo-imagen-recortada').value
             };
+        }
+
+        function actualizarContadorNorma(inputId, counterId) {
+            const input = document.getElementById(inputId);
+            const counter = document.getElementById(counterId);
+            if (!input || !counter) return;
+
+            const len = input.value.length;
+            counter.textContent = len > 30 ? `${len}/30 (excede el límite)` : `${len}/30`;
+            counter.className = len > 30
+                ? 'text-[11px] font-bold text-rose-600'
+                : (len >= 25 ? 'text-[11px] font-bold text-amber-600' : 'text-[11px] font-bold text-slate-400');
         }
 
         function abrirModalEditarModulo(modulo) {
@@ -595,6 +628,8 @@
             const form = document.getElementById('formEditarModulo');
             form.action = rutaUpdateModuloBase.replace(':id', modulo.id);
             document.getElementById('edit-modulo-titulo').value = modulo.titulo || '';
+            document.getElementById('edit-modulo-norma').value = modulo.norma || '';
+            actualizarContadorNorma('edit-modulo-norma', 'edit-norma-counter');
             document.getElementById('edit-modulo-estado').value = modulo.estado || 'publicado';
             document.getElementById('edit-modulo-descripcion').value = modulo.descripcion || '';
 
@@ -645,6 +680,7 @@
         }
 
         function abrirModalCrearModulo() {
+            actualizarContadorNorma('crear-modulo-norma', 'crear-norma-counter');
             document.getElementById('modalCrearModulo').classList.remove('hidden');
             if (window.lockBodyScroll) window.lockBodyScroll(true);
         }

@@ -132,7 +132,7 @@
                             <option value="todas" {{ $filtroSeccion === 'todas' ? 'selected' : '' }}>Todas las Secciones</option>
                             @foreach($modulosDisponibles as $mod)
                                 <option value="{{ $mod['id'] }}" {{ (string)$filtroSeccion === (string)$mod['id'] ? 'selected' : '' }}>
-                                    {{ $mod['nombre'] }} ({{ $mod['norma'] }})
+                                    {{ $mod['nombre'] }} ({{ \Illuminate\Support\Str::limit($mod['norma'], 30) }})
                                 </option>
                             @endforeach
                         </select>
@@ -341,10 +341,11 @@
                     <button type="button"
                             onclick="cambiarSeccionQuiz({{ $mod['id'] }})"
                             data-modulo-id="{{ $mod['id'] }}"
-                            class="tab-quiz-btn px-4 py-2 rounded-2xl font-bold transition-all flex items-center gap-2 cursor-pointer {{ $isActive ? 'bg-[#33FF57] text-[#1A2B4C] font-black shadow-md shadow-emerald-500/20 transform -translate-y-0.5' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200' }}">
+                            title="{{ $mod['nombre'] }} ({{ $mod['norma'] }})"
+                            class="tab-quiz-btn max-w-full px-4 py-2 rounded-2xl font-bold transition-all flex items-center gap-2 cursor-pointer {{ $isActive ? 'bg-[#33FF57] text-[#1A2B4C] font-black shadow-md shadow-emerald-500/20 transform -translate-y-0.5' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 border border-slate-200' }}">
                         <i class="tab-icon {{ $isActive ? 'fas fa-check-circle text-xs text-[#1A2B4C]' : 'fas fa-layer-group text-xs text-slate-400' }}"></i>
                         <span>{{ $mod['nombre'] }}</span>
-                        <span class="text-[10px] opacity-80 font-mono">({{ $mod['norma'] }})</span>
+                        <span class="text-[10px] opacity-80 font-mono truncate max-w-[150px]">({{ \Illuminate\Support\Str::limit($mod['norma'], 30) }})</span>
                     </button>
                 @empty
                     <span class="text-xs text-slate-400 italic">No hay módulos disponibles registrados.</span>
@@ -445,13 +446,13 @@
                 </div>
 
                 <!-- Detalle Contextual de la Sección -->
-                <div class="text-left md:text-right border-t md:border-t-0 md:border-l border-slate-200/80 pt-4 md:pt-0 md:pl-6 w-full md:w-auto">
+                <div class="text-left md:text-right border-t md:border-t-0 md:border-l border-slate-200/80 pt-4 md:pt-0 md:pl-6 w-full md:w-auto min-w-0 max-w-full md:max-w-[50%]">
                     <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-400 block">
                         Sección Activa
                     </span>
-                    <h3 class="text-xl font-black text-slate-800 tracking-tight mt-0.5">
+                    <h3 class="text-xl font-black text-slate-800 tracking-tight mt-0.5 break-all sm:break-words">
                         <span id="seccion-nombre-texto">{{ $metricasSeccionQuiz['seccion_nombre'] ?? 'Sin sección' }}</span> 
-                        <span id="seccion-norma-texto" class="text-sena-green">· {{ $metricasSeccionQuiz['seccion_norma'] ?? '' }}</span>
+                        <span id="seccion-norma-texto" class="text-sena-green" title="{{ $metricasSeccionQuiz['seccion_norma'] ?? '' }}">· {{ \Illuminate\Support\Str::limit($metricasSeccionQuiz['seccion_norma'] ?? '', 30) }}</span>
                     </h3>
                     <p class="text-xs text-slate-500 mt-1 font-medium">
                         Total evaluados: <strong id="total-evaluados-texto" class="text-slate-800 font-bold">{{ $metricasSeccionQuiz['total_evaluados'] ?? 0 }}</strong> aprendices
@@ -733,7 +734,10 @@
                 document.getElementById('contador-no-aprobados').innerText = noAprobadosPuntaje;
             }
             document.getElementById('seccion-nombre-texto').innerText = data.nombre;
-            document.getElementById('seccion-norma-texto').innerText = '· ' + data.norma;
+            const normaCorta = (data.norma || '').length > 30 ? (data.norma || '').slice(0, 30) + '...' : (data.norma || '');
+            const normaEl = document.getElementById('seccion-norma-texto');
+            normaEl.innerText = '· ' + normaCorta;
+            normaEl.title = data.norma || '';
             document.getElementById('total-evaluados-texto').innerText = data.total_evaluados;
 
             // 4. Renderizar las filas de la tabla de esa sección

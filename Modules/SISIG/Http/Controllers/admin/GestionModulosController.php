@@ -50,11 +50,13 @@ class GestionModulosController extends Controller
         // Validación exhaustiva de datos del módulo incluyendo imágenes
         $request->validate([
             'titulo'           => 'required|string|max:255',
-            'norma'            => 'nullable|string|max:255',
+            'norma'            => 'nullable|string|max:30',
             'estado'           => 'required|in:publicado,revision,inactivo',
             'descripcion'      => 'nullable|string|max:2000',
             'imagen'           => 'nullable|file|image|mimes:jpeg,png,jpg,webp|max:2048',
             'imagen_recortada' => 'nullable|string',
+        ], [
+            'norma.max' => 'La Norma / Etiqueta SIG no puede superar los 30 caracteres.',
         ]);
 
         // Procesar imagen de portada de forma segura
@@ -85,17 +87,19 @@ class GestionModulosController extends Controller
         // Validación de datos del formulario incluyendo archivos
         $request->validate([
             'titulo'           => 'required|string|max:255',
-            'norma'            => 'nullable|string|max:255',
+            'norma'            => 'nullable|string|max:30',
             'estado'           => 'required|in:publicado,revision,inactivo',
             'descripcion'      => 'nullable|string|max:2000',
             'imagen'           => 'nullable|file|image|mimes:jpeg,png,jpg,webp|max:2048',
             'imagen_recortada' => 'nullable|string',
+        ], [
+            'norma.max' => 'La Norma / Etiqueta SIG no puede superar los 30 caracteres.',
         ]);
 
         $modulo = Modulo::findOrFail($id);
         $modulo->fill([
             'titulo'      => trim($request->titulo),
-            'norma'       => $request->filled('norma') ? trim($request->norma) : $modulo->norma,
+            'norma'       => $request->has('norma') ? ($request->filled('norma') ? trim($request->norma) : null) : $modulo->norma,
             'estado'      => $request->estado,
             'descripcion' => $request->filled('descripcion') ? trim($request->descripcion) : null,
         ]);
