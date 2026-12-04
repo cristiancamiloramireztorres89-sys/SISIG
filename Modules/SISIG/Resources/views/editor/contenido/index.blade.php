@@ -5,7 +5,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-black text-[#343A40] tracking-tight flex items-center gap-2.5">
-                    <i class="fas fa-layer-group text-[#2E6F40]"></i>
+                    <i class="fas fa-layer-group text-[#33FF57]"></i>
                     <span>Gestión de Contenidos SIG</span>
                 </h1>
                 <p class="text-xs text-slate-500 mt-0.5">Control SISIG &bull; SENA Empresa &bull; {{ $totalActivos ?? $contenidos->count() }} contenidos creados</p>
@@ -131,10 +131,17 @@
                         <i class="fas fa-folder-open"></i>
                     </div>
                     @if($modulos->isEmpty())
-                        <h4 class="text-xl font-bold text-slate-800">Aún no tienes módulos SIG asignados</h4>
-                        <p class="text-sm text-slate-500 max-w-md mx-auto mt-2 leading-relaxed">
-                            Para crear contenido formativo, un Administrador SISIG debe asignarte primero los módulos temáticos correspondientes desde Gestión de Usuarios.
-                        </p>
+                        @if(auth()->user()->hasRole('admin_sisig') || auth()->user()->hasRole('sisig.admin') || auth()->user()->hasRole('superadmin'))
+                            <h4 class="text-xl font-bold text-slate-800">Aún no hay módulos SIG creados</h4>
+                            <p class="text-sm text-slate-500 max-w-md mx-auto mt-2 leading-relaxed">
+                                Para crear contenido formativo, registra primero al menos un módulo temático desde Gestión de Módulos.
+                            </p>
+                        @else
+                            <h4 class="text-xl font-bold text-slate-800">Aún no tienes módulos SIG asignados</h4>
+                            <p class="text-sm text-slate-500 max-w-md mx-auto mt-2 leading-relaxed">
+                                Para crear contenido formativo, un Administrador SISIG debe asignarte primero los módulos temáticos correspondientes desde Configuración.
+                            </p>
+                        @endif
                     @else
                         <h4 class="text-xl font-bold text-slate-800">Aún no hay contenidos creados</h4>
                         <p class="text-sm text-slate-500 max-w-md mx-auto mt-2 leading-relaxed mb-6">
@@ -308,7 +315,7 @@
             
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <i class="fas fa-file-alt text-2xl text-sena-green"></i>
+                    <i class="fas fa-file-alt text-2xl text-[#33FF57] sisig-neon-icon"></i>
                     <div>
                         <h3 class="text-base font-bold text-slate-800">Crear Nuevo Contenido</h3>
                         <p class="text-xs text-slate-500 mt-0.5">Elige el módulo SIG y su logo se asignará automáticamente</p>
@@ -392,8 +399,8 @@
                         </button>
                         <button type="submit" 
                                 class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-black text-[#1A2B4C] bg-[#33FF57] hover:bg-[#2ae049] shadow-md shadow-emerald-500/20 transition-all transform hover:-translate-y-0.5 cursor-pointer">
-                            <i class="fas fa-paint-brush text-xs"></i>
-                            <span>Crear y Diseñar Contenido</span>
+                            <i class="fas fa-save text-xs text-[#1A2B4C]"></i>
+                            <span>Guardar</span>
                         </button>
                     </div>
                 </form>
@@ -408,7 +415,7 @@
         <div class="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200 animate-scale-in max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <i class="fas fa-edit text-2xl text-sena-green"></i>
+                    <i class="fas fa-edit text-2xl text-[#33FF57] sisig-neon-icon"></i>
                     <div>
                         <h3 class="text-base font-bold text-slate-800">Editar Contenido</h3>
                         <p class="text-xs text-slate-500 mt-0.5">Modifica el título, módulo SIG, estado y descripción</p>

@@ -216,7 +216,7 @@
             <!-- Header Modal Limpio -->
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <i id="modal-icon" class="fas fa-question-circle text-2xl text-sena-green"></i>
+                    <i id="modal-icon" class="fas fa-question-circle text-2xl text-[#33FF57] sisig-neon-icon"></i>
                     <div>
                         <h3 class="text-base font-bold text-slate-800"><span id="modal-action-title">Configurar</span> Pregunta: <span id="modal-tipo-label" class="text-sena-green font-extrabold"></span></h3>
                         <p class="text-xs text-slate-500 mt-0.5" id="modal-subtitle">Define el enunciado y las opciones de respuesta</p>

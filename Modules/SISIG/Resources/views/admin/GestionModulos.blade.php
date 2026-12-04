@@ -31,7 +31,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-black text-[#343A40] tracking-tight flex items-center gap-2.5">
-                    <i class="fas fa-layer-group text-[#2E6F40]"></i>
+                    <i class="fas fa-layer-group text-[#33FF57]"></i>
                     <span>{{ auth()->user()->hasRole('admin_sisig') ? 'Gestión de Módulos SIG' : 'Gestión de Contenidos SIG' }}</span>
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl">
@@ -250,13 +250,6 @@
                                     </div>
                                     
                                     <div class="flex items-center gap-2">
-                                        <a href="{{ route('sisig.editor.canvas.editor', $modulo->id) }}" 
-                                           class="px-3.5 py-1.5 rounded-full text-xs font-black text-[#1A2B4C] bg-[#33FF57] hover:bg-[#2ae049] shadow-md shadow-emerald-500/20 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                                           title="Editar contenido interactivo del módulo">
-                                            <i class="fas fa-pencil-alt text-xs text-[#1A2B4C]"></i>
-                                            <span>Contenido</span>
-                                        </a>
-
                                         <button type="button" 
                                                 onclick="abrirModalEditarModulo({{ json_encode($modulo) }})" 
                                                 title="Editar módulo" 
@@ -317,7 +310,7 @@
             <!-- Header Modal Limpio con Icono Verde -->
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <i class="fas fa-layer-group text-2xl text-sena-green"></i>
+                    <i class="fas fa-layer-group text-2xl text-[#33FF57] sisig-neon-icon"></i>
                     <div>
                         <h3 class="text-base font-bold text-slate-800">Registrar Nuevo Módulo</h3>
                         <p class="text-xs text-slate-500 mt-0.5">Creación de módulo y asignación de estado para el SIG</p>
@@ -428,7 +421,7 @@
         <div class="relative w-full max-w-lg bg-white rounded-3xl p-6 sm:p-7 shadow-2xl border border-slate-200 animate-scale-in max-h-[90vh] overflow-y-auto">
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <i class="fas fa-edit text-2xl text-sena-green"></i>
+                    <i class="fas fa-edit text-2xl text-[#33FF57] sisig-neon-icon"></i>
                     <div>
                         <h3 class="text-base font-bold text-slate-800">Editar Módulo</h3>
                         <p class="text-xs text-slate-500 mt-0.5">Modifica los detalles y estado del módulo SIG</p>

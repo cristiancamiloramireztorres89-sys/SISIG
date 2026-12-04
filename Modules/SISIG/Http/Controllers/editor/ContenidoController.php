@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Schema;
 use Modules\SISIG\Entities\Modulo;
 use Modules\SISIG\Entities\ModuloContenido;
 use Modules\SISIG\Helpers\HtmlSecuritySanitizer;
@@ -76,12 +75,16 @@ class ContenidoController extends Controller
         $modulos = $this->getModulosPermitidos($user);
         $modulosIds = $modulos->pluck('id')->all();
 
-        $contenidos = !empty($modulosIds)
+        $contenidos = $this->isAdminUser($user)
             ? ModuloContenido::with('modulo')
-                ->whereIn('modulo_id', $modulosIds)
                 ->orderByDesc('id')
                 ->get()
-            : collect();
+            : (!empty($modulosIds)
+                ? ModuloContenido::with('modulo')
+                    ->whereIn('modulo_id', $modulosIds)
+                    ->orderByDesc('id')
+                    ->get()
+                : collect());
 
         // Métricas de estado de los contenidos creados
         $totalActivos = $contenidos->count();

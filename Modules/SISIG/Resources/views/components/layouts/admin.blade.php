@@ -300,6 +300,16 @@
                 box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
             }
         }
+
+        /* Borde oscuro nítido para resaltar los iconos verde neón en encabezados claros y modales */
+        h1:not(.text-white) > i[class*="33FF57"],
+        h1:not(.text-white) > i[class*="33FF57"]::before,
+        .sisig-neon-icon,
+        .sisig-neon-icon::before {
+            -webkit-text-stroke: 1.6px #0f172a;
+            paint-order: stroke fill;
+            filter: drop-shadow(0 1px 1px rgba(15, 23, 42, 0.22));
+        }
     </style>
 </head>
 

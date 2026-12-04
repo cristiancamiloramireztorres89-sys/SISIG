@@ -3,8 +3,9 @@
 
         <!-- 1. Encabezado de la Sección (Estilo institucional limpio) -->
         <div class="pb-5 border-b border-slate-200">
-            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Seguridad y Accesos SISIG
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+                <i class="fas fa-shield-alt text-[#33FF57]"></i>
+                <span>Seguridad y Accesos SISIG</span>
             </h1>
             <p class="text-xs text-slate-500 font-medium mt-1">
                 Controla la seguridad del sistema – registros de actividad, sesiones activas, restablecimiento de contraseñas y bloqueo de cuentas.

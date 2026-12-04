@@ -54,6 +54,13 @@
                         <span class="sidebar-text truncate">Gestión de Módulos</span>
                     </a>
 
+                    <a href="{{ route('sisig.editor.contenido.index') }}" 
+                       title="Gestión de Contenidos"
+                       class="flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-semibold transition-all group {{ (request()->routeIs('sisig.editor.contenido.*') || request()->routeIs('sisig.editor.canvas.*')) ? 'bg-[#33FF57] text-[#1A2B4C] font-black shadow-md shadow-emerald-500/20' : 'hover:bg-white/10 hover:text-white text-slate-200' }}">
+                        <i class="fas fa-file-alt text-sm w-5 text-center flex-shrink-0 {{ (request()->routeIs('sisig.editor.contenido.*') || request()->routeIs('sisig.editor.canvas.*')) ? 'text-[#1A2B4C]' : 'text-slate-200' }}"></i>
+                        <span class="sidebar-text truncate">Gestión de Contenidos</span>
+                    </a>
+
                     <a href="{{ route('sisig.admin.examenes.index') }}" 
                        title="Gestión de Exámenes"
                        class="flex items-center gap-3 px-3.5 py-2.5 rounded-full text-xs font-semibold transition-all group {{ request()->routeIs('sisig.admin.examenes.*') ? 'bg-[#33FF57] text-[#1A2B4C] font-black shadow-md shadow-emerald-500/20' : 'hover:bg-white/10 hover:text-white text-slate-200' }}">

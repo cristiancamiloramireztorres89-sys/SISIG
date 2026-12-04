@@ -19,7 +19,160 @@
             border: 3px solid #0F172A;
             box-shadow: 0 25px 40px -10px rgba(0, 0, 0, 0.35);
         }
+
+        /* =========================================================
+           SISTEMA DE ANIMACIONES MODERNAS PARA PORTAL SISIG
+           ========================================================= */
+        @keyframes sisigHeroEnter {
+            0% {
+                opacity: 0;
+                transform: translateY(24px) scale(0.985);
+                filter: blur(4px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        @keyframes sisigFloatDesktop {
+            0%, 100% { transform: translate3d(0, 0px, 0); }
+            50% { transform: translate3d(0, -10px, 0); }
+        }
+
+        @keyframes sisigFloatMobile {
+            0%, 100% { transform: translate3d(0, 0px, 0) rotate(0deg); }
+            50% { transform: translate3d(0, -14px, 0) rotate(-1deg); }
+        }
+
+        @keyframes sisigOrbDrift {
+            0%, 100% { transform: translate(0, 0) scale(1); }
+            33% { transform: translate(24px, -18px) scale(1.06); }
+            66% { transform: translate(-18px, 16px) scale(0.96); }
+        }
+
+        @keyframes sisigBtnSheen {
+            0% { left: -75%; }
+            28%, 100% { left: 135%; }
+        }
+
+        @keyframes sisigBarFill {
+            0% { width: 0%; }
+            100% { width: var(--target-w, 75%); }
+        }
+
+        @keyframes sisigGradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .sisig-hero-seq {
+            animation: sisigHeroEnter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+            animation-delay: var(--hero-delay, 0ms);
+        }
+
+        .sisig-hero-gradient-text {
+            background: linear-gradient(90deg, #2E6F40 0%, #39A900 45%, #22c55e 75%, #2E6F40 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: sisigGradientShift 5s ease infinite;
+        }
+
+        .sisig-float-desktop {
+            animation: sisigFloatDesktop 6.5s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        .sisig-float-mobile {
+            animation: sisigFloatMobile 5.2s ease-in-out infinite;
+            animation-delay: 0.6s;
+            will-change: transform;
+        }
+
+        .sisig-orb-anim {
+            animation: sisigOrbDrift 12s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        .sisig-orb-anim-delay {
+            animation: sisigOrbDrift 15s ease-in-out infinite reverse;
+            will-change: transform;
+        }
+
+        /* Efecto brillo (sheen) en botones CTA principales */
+        .sisig-btn-shine {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .sisig-btn-shine::after {
+            content: '';
+            position: absolute;
+            top: -20%;
+            left: -75%;
+            width: 45%;
+            height: 140%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+            transform: skewX(-22deg);
+            animation: sisigBtnSheen 4.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        .sisig-bar-anim {
+            animation: sisigBarFill 1.5s cubic-bezier(0.16, 1, 0.3, 1) 0.45s both;
+        }
+
+        /* Scroll Reveal con escalonamiento suave */
+        .js-anim-ready .sisig-reveal {
+            opacity: 0;
+            transform: translateY(28px) scale(0.98);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1),
+                        transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+            transition-delay: var(--reveal-delay, 0ms);
+            will-change: opacity, transform;
+        }
+
+        .js-anim-ready .sisig-reveal.is-visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* Realce interactivo en tarjetas */
+        .sisig-card-glow {
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.35s ease;
+        }
+
+        .sisig-card-glow:hover {
+            box-shadow: 0 22px 42px -12px rgba(46, 111, 64, 0.22), 0 0 0 1px rgba(51, 255, 87, 0.35);
+        }
+
+        /* Respetar accesibilidad de usuarios que prefieren reducir movimiento */
+        @media (prefers-reduced-motion: reduce) {
+            .sisig-hero-seq,
+            .sisig-float-desktop,
+            .sisig-float-mobile,
+            .sisig-orb-anim,
+            .sisig-orb-anim-delay,
+            .sisig-btn-shine::after,
+            .sisig-bar-anim,
+            .sisig-hero-gradient-text {
+                animation: none !important;
+            }
+            .js-anim-ready .sisig-reveal {
+                opacity: 1 !important;
+                transform: none !important;
+                transition: none !important;
+            }
+        }
     </style>
+    <script>
+        document.documentElement.classList.add('js-anim-ready');
+    </script>
 
     <div class="space-y-20 pb-20 overflow-x-hidden">
 
@@ -29,9 +182,9 @@
         <section id="inicio" class="scroll-mt-28 relative overflow-hidden bg-gradient-to-b from-white via-slate-50/60 to-white border-b border-slate-200/80">
             
             <!-- Luces ambientales sutiles de fondo (Resplandores verdes institucionales) -->
-            <div class="absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute top-1/4 right-0 w-[30rem] h-[30rem] bg-emerald-600/5 rounded-full blur-[120px] pointer-events-none"></div>
-            <div class="absolute -bottom-24 left-1/3 w-80 h-80 bg-blue-500/5 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="sisig-orb-anim absolute -top-32 -left-32 w-96 h-96 bg-emerald-500/15 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="sisig-orb-anim-delay absolute top-1/4 right-0 w-[30rem] h-[30rem] bg-[#33FF57]/10 rounded-full blur-[120px] pointer-events-none"></div>
+            <div class="sisig-orb-anim absolute -bottom-24 left-1/3 w-80 h-80 bg-blue-500/10 rounded-full blur-3xl pointer-events-none"></div>
 
             <!-- Patrón de malla muy sutil -->
             <div class="absolute inset-0 bg-[radial-gradient(#0f172a0a_1px,transparent_1px)] [background-size:28px_28px] pointer-events-none"></div>
@@ -46,21 +199,21 @@
                     <div class="lg:col-span-7 space-y-7">
                         
                         <!-- Kicker / Tagline Tecnológico en Verde Institucional -->
-                        <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-xs text-emerald-800 font-extrabold uppercase tracking-widest shadow-2xs">
+                        <div class="sisig-hero-seq inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 text-xs text-emerald-800 font-extrabold uppercase tracking-widest shadow-2xs" style="--hero-delay: 40ms;">
                             <span class="w-2 h-2 rounded-full bg-[#39A900] animate-pulse"></span>
                             <span>Inducción Institucional &amp; Evaluación Digital</span>
                         </div>
 
                         <!-- Titular Principal de Gran Impacto (Estilo RealStack con Contraste en Blanco) -->
-                        <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.08]">
+                        <h1 class="sisig-hero-seq text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-slate-900 leading-[1.08]" style="--hero-delay: 120ms;">
                             Tu formación <br class="hidden sm:inline" />
                             <span class="text-slate-900">ya está lista.</span> <br />
-                            <span class="text-[#39A900]">Que tu acreditación</span> <br class="hidden sm:inline" />
-                            <span class="text-[#39A900]">también lo esté.</span>
+                            <span class="sisig-hero-gradient-text">Que tu acreditación</span> <br class="hidden sm:inline" />
+                            <span class="sisig-hero-gradient-text">también lo esté.</span>
                         </h1>
 
                         <!-- Descripción Clara & Profesional -->
-                        <p class="text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl font-normal">
+                        <p class="sisig-hero-seq text-slate-600 text-sm sm:text-base leading-relaxed max-w-2xl font-normal" style="--hero-delay: 220ms;">
                             @if($modulos->isNotEmpty())
                                 Capacítate y certifícate en los módulos oficiales de 
                                 <strong class="text-slate-900 font-bold">{{ $modulos->pluck('titulo')->join(', ', ' y ') }}</strong>. 
@@ -72,9 +225,9 @@
                         </p>
 
                         <!-- Botones de Acción Estilo RealStack (Pill Button Neón + Enlace Ghost) -->
-                        <div class="flex flex-wrap items-center gap-4 pt-2">
+                        <div class="sisig-hero-seq flex flex-wrap items-center gap-4 pt-2" style="--hero-delay: 320ms;">
                             <a href="#catalogo-modulos" 
-                               class="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#33FF57] hover:bg-[#2ae049] text-[#1A2B4C] font-black text-sm tracking-wide shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:scale-[1.02] transition-all duration-300 cursor-pointer">
+                               class="sisig-btn-shine inline-flex items-center gap-3 px-8 py-4 rounded-full bg-[#33FF57] hover:bg-[#2ae049] text-[#1A2B4C] font-black text-sm tracking-wide shadow-lg shadow-emerald-500/25 hover:shadow-emerald-500/40 hover:scale-[1.03] transition-all duration-300 cursor-pointer">
                                 <span>Iniciar Inducción</span>
                                 <i class="fas fa-arrow-right text-xs"></i>
                             </a>
@@ -120,12 +273,12 @@
                     <!-- ================================================================= -->
                     <!-- Columna Derecha: Dual Mockup Responsivo (Desktop + Móvil + SLA)   -->
                     <!-- ================================================================= -->
-                    <div class="lg:col-span-5 relative flex flex-col items-center">
+                    <div id="hero-mockup-stage" class="sisig-hero-seq lg:col-span-5 relative flex flex-col items-center" style="--hero-delay: 260ms;">
                         
                         <div class="relative w-full max-w-lg">
                             
                             <!-- 1. Marco Desktop (Ventana de Navegador de Alto Contraste) -->
-                            <div class="device-browser-frame-light rounded-2xl overflow-hidden relative z-10 transition-transform duration-500 hover:scale-[1.01]">
+                            <div id="hero-parallax-desktop" class="sisig-float-desktop device-browser-frame-light rounded-2xl overflow-hidden relative z-10 transition-transform duration-500 hover:scale-[1.01]">
                                 
                                 <!-- Barra Superior de Navegador con 3 botones de control -->
                                 <div class="px-4 py-2.5 bg-[#0A101D] border-b border-slate-800 flex items-center justify-between">
@@ -187,7 +340,7 @@
                                                         {{ $mSec->titulo }}
                                                     </div>
                                                     <div class="w-full bg-white/10 h-1 rounded-full overflow-hidden">
-                                                        <div class="bg-[#33FF57] h-full" style="width: {{ $idxSec === 0 ? '75%' : '60%' }}"></div>
+                                                        <div class="bg-[#33FF57] h-full sisig-bar-anim" style="--target-w: {{ $idxSec === 0 ? '75%' : '60%' }}"></div>
                                                     </div>
                                                 </div>
                                             @endforeach
@@ -199,7 +352,7 @@
                             </div>
 
                             <!-- 2. Marco Móvil Superpuesto (Smartphone Foreground Frame) -->
-                            <div class="device-mobile-frame-light hidden sm:block absolute -right-4 -bottom-10 w-44 rounded-3xl overflow-hidden z-20 transition-transform duration-500 hover:scale-105">
+                            <div id="hero-parallax-mobile" class="sisig-float-mobile device-mobile-frame-light hidden sm:block absolute -right-4 -bottom-10 w-44 rounded-3xl overflow-hidden z-20 transition-transform duration-500 hover:scale-105">
                                 
                                 <!-- Isla Dinámica / Altavoz superior del móvil -->
                                 <div class="h-5 bg-[#070C16] flex items-center justify-center pt-1">
@@ -307,7 +460,7 @@
         <!-- ========================================================================= -->
         <!-- 2. TRUST BAR / 4-ITEM FEATURE STRIP (Estilo RealStack con Fondo Blanco)    -->
         <!-- ========================================================================= -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-10 relative z-30">
+        <section class="sisig-reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6 sm:-mt-10 relative z-30">
             <div class="rounded-2xl bg-white border border-slate-200/90 shadow-xl p-4 sm:p-6">
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
                     
@@ -367,7 +520,7 @@
         <section id="catalogo-modulos" class="scroll-mt-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             
             <!-- Encabezado del Catálogo con Buscador Rápido -->
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200">
+            <div class="sisig-reveal flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-slate-200">
                 <div class="space-y-2">
                     <span class="text-xs font-black text-[#39A900] uppercase tracking-widest flex items-center gap-2">
                         <i class="fas fa-layer-group text-xs"></i>
@@ -401,7 +554,8 @@
                         $quicesCount = $mod->quices ? $mod->quices->where('activo', 1)->count() : 0;
                     @endphp
 
-                    <div class="tarjeta-modulo-item bg-white border border-slate-200/90 hover:border-emerald-500/60 rounded-3xl overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 flex flex-col group"
+                    <div class="sisig-reveal sisig-card-glow tarjeta-modulo-item bg-white border border-slate-200/90 hover:border-emerald-500/60 rounded-3xl overflow-hidden shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col group"
+                         style="--reveal-delay: {{ ($loop->index % 3) * 90 }}ms;"
                          data-busqueda="{{ $tituloLower }} {{ $normaLower }} {{ mb_strtolower($mod->descripcion ?? '') }}">
                         
                         <!-- Encabezado Visual de Tarjeta / Imagen o Logo Normal -->
@@ -514,7 +668,7 @@
         <!-- ========================================================================= -->
         <section id="ruta-aprendizaje" class="scroll-mt-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             
-            <div class="text-center max-w-2xl mx-auto space-y-2">
+            <div class="sisig-reveal text-center max-w-2xl mx-auto space-y-2">
                 <span class="text-xs font-black text-[#39A900] uppercase tracking-widest">Metodología de Acreditación</span>
                 <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
                     ¿Cómo funciona el proceso en SISIG?
@@ -527,7 +681,7 @@
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                 
                 <!-- Paso 1 -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-lg transition-all space-y-4 relative group flex flex-col justify-between">
+                <div class="sisig-reveal sisig-card-glow bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:-translate-y-1.5 transition-all space-y-4 relative group flex flex-col justify-between" style="--reveal-delay: 0ms;">
                     <div class="space-y-4">
                         <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 font-black text-base flex items-center justify-center border border-emerald-200 group-hover:scale-105 transition-transform">
                             01
@@ -558,7 +712,7 @@
                 </div>
 
                 <!-- Paso 2 -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-lg transition-all space-y-4 relative group">
+                <div class="sisig-reveal sisig-card-glow bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:-translate-y-1.5 transition-all space-y-4 relative group" style="--reveal-delay: 90ms;">
                     <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 font-black text-base flex items-center justify-center border border-blue-200 group-hover:scale-105 transition-transform">
                         02
                     </div>
@@ -569,7 +723,7 @@
                 </div>
 
                 <!-- Paso 3 -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-lg transition-all space-y-4 relative group">
+                <div class="sisig-reveal sisig-card-glow bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:-translate-y-1.5 transition-all space-y-4 relative group" style="--reveal-delay: 180ms;">
                     <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 font-black text-base flex items-center justify-center border border-amber-200 group-hover:scale-105 transition-transform">
                         03
                     </div>
@@ -580,7 +734,7 @@
                 </div>
 
                 <!-- Paso 4 -->
-                <div class="bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:shadow-lg transition-all space-y-4 relative group">
+                <div class="sisig-reveal sisig-card-glow bg-white rounded-3xl p-6 border border-slate-200/90 shadow-xs hover:-translate-y-1.5 transition-all space-y-4 relative group" style="--reveal-delay: 270ms;">
                     <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-800 font-black text-base flex items-center justify-center border border-emerald-300 group-hover:scale-105 transition-transform">
                         04
                     </div>
@@ -601,7 +755,7 @@
         <!-- ========================================================================= -->
         <section id="submodulos" class="scroll-mt-28 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
             
-            <div class="border-b border-slate-200 pb-5 flex items-center justify-between flex-wrap gap-4">
+            <div class="sisig-reveal border-b border-slate-200 pb-5 flex items-center justify-between flex-wrap gap-4">
                 <div>
                     <span class="text-xs font-black text-[#39A900] uppercase tracking-widest flex items-center gap-1.5">
                         <i class="fas fa-cogs"></i>
@@ -619,7 +773,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 
                 <!-- Card 1: Formación y Contenidos -->
-                <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between space-y-4">
+                <div class="sisig-reveal sisig-card-glow bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:-translate-y-1.5 transition-all flex flex-col justify-between space-y-4" style="--reveal-delay: 0ms;">
                     <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-[#39A900] flex items-center justify-center text-xl border border-emerald-100">
                         <i class="fas fa-layer-group"></i>
                     </div>
@@ -636,7 +790,7 @@
                 </div>
 
                 <!-- Card 2: Quices y Preguntas -->
-                <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between space-y-4">
+                <div class="sisig-reveal sisig-card-glow bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:-translate-y-1.5 transition-all flex flex-col justify-between space-y-4" style="--reveal-delay: 90ms;">
                     <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl border border-blue-100">
                         <i class="fas fa-tasks"></i>
                     </div>
@@ -653,7 +807,7 @@
                 </div>
 
                 <!-- Card 3: Auditoría Anti-Trampa -->
-                <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between space-y-4">
+                <div class="sisig-reveal sisig-card-glow bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:-translate-y-1.5 transition-all flex flex-col justify-between space-y-4" style="--reveal-delay: 180ms;">
                     <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl border border-rose-100">
                         <i class="fas fa-user-shield"></i>
                     </div>
@@ -670,7 +824,7 @@
                 </div>
 
                 <!-- Card 4: Reportes y Métricas -->
-                <div class="bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all flex flex-col justify-between space-y-4">
+                <div class="sisig-reveal sisig-card-glow bg-white rounded-3xl border border-slate-200/90 p-6 shadow-xs hover:-translate-y-1.5 transition-all flex flex-col justify-between space-y-4" style="--reveal-delay: 270ms;">
                     <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl border border-amber-100">
                         <i class="fas fa-chart-pie"></i>
                     </div>
@@ -695,11 +849,11 @@
         <!-- ========================================================================= -->
         <!-- 6. CALL TO ACTION FINAL (Contenedor Azul Marino Institucional de Alto Impacto) -->
         <!-- ========================================================================= -->
-        <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section class="sisig-reveal max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#0E1A33] via-[#142646] to-[#0E1A33] border border-slate-800 p-8 sm:p-14 text-white shadow-2xl">
                 
-                <div class="absolute -top-20 -right-20 w-80 h-80 bg-[#33FF57]/15 rounded-full blur-3xl pointer-events-none"></div>
-                <div class="absolute -bottom-20 -left-20 w-80 h-80 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="sisig-orb-anim absolute -top-20 -right-20 w-80 h-80 bg-[#33FF57]/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="sisig-orb-anim-delay absolute -bottom-20 -left-20 w-80 h-80 bg-blue-600/15 rounded-full blur-3xl pointer-events-none"></div>
 
                 <div class="relative z-10 flex flex-col md:flex-row items-center justify-between gap-8 text-center md:text-left">
                     <div class="space-y-3 max-w-xl">
@@ -716,7 +870,7 @@
 
                     <div class="flex items-center gap-4 flex-wrap justify-center">
                         <a href="#catalogo-modulos" 
-                           class="px-8 py-4 rounded-full bg-[#33FF57] hover:bg-[#2adb4e] text-[#0A1322] text-sm font-black shadow-lg shadow-[#33FF57]/25 transition-all transform hover:scale-105 cursor-pointer">
+                           class="sisig-btn-shine px-8 py-4 rounded-full bg-[#33FF57] hover:bg-[#2adb4e] text-[#0A1322] text-sm font-black shadow-lg shadow-[#33FF57]/25 transition-all transform hover:scale-105 cursor-pointer">
                             <i class="fas fa-play text-xs mr-1.5"></i>
                             <span>Comenzar Ahora</span>
                         </a>
@@ -770,6 +924,7 @@
 
                 if (coincideQuery) {
                     card.style.display = 'flex';
+                    card.classList.add('is-visible');
                     visibles++;
                 } else {
                     card.style.display = 'none';
@@ -784,5 +939,50 @@
                 }
             }
         }
+
+        // Scroll Reveal progresivo + Parallax interactivo sutil en Hero
+        document.addEventListener('DOMContentLoaded', () => {
+            const revealItems = document.querySelectorAll('.sisig-reveal');
+            const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            if (prefersReduced || !('IntersectionObserver' in window)) {
+                revealItems.forEach(el => el.classList.add('is-visible'));
+            } else {
+                const observer = new IntersectionObserver((entries, obs) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('is-visible');
+                            obs.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+                revealItems.forEach(el => observer.observe(el));
+            }
+
+            // Efecto sutil 3D al mover el mouse sobre el Hero (solo escritorio)
+            const heroStage = document.getElementById('hero-mockup-stage');
+            const deskWrap = document.getElementById('hero-parallax-desktop');
+            const mobWrap = document.getElementById('hero-parallax-mobile');
+            if (!prefersReduced && heroStage && deskWrap && window.matchMedia('(min-width: 1024px)').matches) {
+                deskWrap.style.transition = 'translate 0.25s ease-out, transform 0.5s ease';
+                if (mobWrap) mobWrap.style.transition = 'translate 0.25s ease-out, transform 0.5s ease';
+                heroStage.addEventListener('mousemove', (e) => {
+                    const rect = heroStage.getBoundingClientRect();
+                    const rx = ((e.clientX - rect.left) / rect.width) - 0.5;
+                    const ry = ((e.clientY - rect.top) / rect.height) - 0.5;
+                    deskWrap.style.translate = `${rx * -10}px ${ry * -8}px`;
+                    if (mobWrap) {
+                        mobWrap.style.translate = `${rx * 16}px ${ry * 12}px`;
+                    }
+                });
+                heroStage.addEventListener('mouseleave', () => {
+                    deskWrap.style.translate = '0px 0px';
+                    if (mobWrap) {
+                        mobWrap.style.translate = '0px 0px';
+                    }
+                });
+            }
+        });
     </script>
 </x-sisig::layouts.master>

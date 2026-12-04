@@ -5,7 +5,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-5 border-b border-slate-200">
             <div>
                 <h1 class="text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                    <i class="fas fa-id-badge text-sena-green"></i>
+                    <i class="fas fa-id-badge text-[#33FF57]"></i>
                     <span>Mi Perfil de Usuario</span>
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-0.5">

@@ -5,7 +5,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                    <i class="fas fa-chart-line text-sena-green"></i>
+                    <i class="fas fa-chart-line text-[#33FF57]"></i>
                     <span>Reportes Generales SISIG</span>
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl">

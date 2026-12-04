@@ -7,8 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Modules\SISIG\Entities\Quiz;
-use Modules\SISIG\Entities\Pregunta;
-use Modules\SISIG\Entities\Opcion;
 use Modules\SISIG\Entities\Resultado;
 use Modules\SISIG\Entities\InfraccionQuiz;
 

@@ -7,7 +7,6 @@ use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\File;
 use Modules\SISIG\Entities\Modulo;
 use Modules\SISIG\Entities\PlataformaConfiguracion;
 
@@ -70,7 +69,6 @@ class ConfiguracionPlataformaController extends Controller
 
         $request->validate([
             'nombre_plataforma'                    => 'required|string|max:150',
-            'logo'                                 => 'nullable|image|mimes:jpeg,png,jpg|max:2048',
             'terminos_condiciones'                 => 'nullable|string',
             'politicas_privacidad'                 => 'nullable|string',
             'editor_bloquear_edicion_critica'      => 'nullable|boolean',
@@ -85,30 +83,7 @@ class ConfiguracionPlataformaController extends Controller
 
         $config = PlataformaConfiguracion::getActual();
 
-        // 1. Manejo del Logotipo Institucional
-        if ($request->hasFile('logo')) {
-            $file = $request->file('logo');
-            $extension = $file->getClientOriginalExtension() ?: 'png';
-            $filename = 'logo_sisig_' . time() . '_' . uniqid() . '.' . $extension;
-            $destinationDir = public_path('modules/sisig/images/logo');
-
-            if (!File::isDirectory($destinationDir)) {
-                File::makeDirectory($destinationDir, 0755, true);
-            }
-
-            // Eliminar logo anterior si no es el default
-            if ($config->logo_path && !str_contains($config->logo_path, 'logo.png')) {
-                $oldPath = public_path($config->logo_path);
-                if (File::exists($oldPath)) {
-                    File::delete($oldPath);
-                }
-            }
-
-            $file->move($destinationDir, $filename);
-            $config->logo_path = 'modules/sisig/images/logo/' . $filename;
-        }
-
-        // 2. Asignación de Identidad y Textos Legales
+        // 1. Asignación de Identidad y Textos Legales
         $config->nombre_plataforma = $request->input('nombre_plataforma');
         $config->terminos_condiciones = $request->input('terminos_condiciones');
         $config->politicas_privacidad = $request->input('politicas_privacidad');
@@ -158,9 +133,8 @@ class ConfiguracionPlataformaController extends Controller
         // Si es una petición AJAX, responder JSON limpio para evitar recarga de página
         if ($request->ajax() || $request->wantsJson()) {
             return response()->json([
-                'success'  => true,
-                'message'  => '¡Configuración de la plataforma y asignación de módulos actualizadas exitosamente!',
-                'logo_url' => asset($config->logo_path),
+                'success' => true,
+                'message' => '¡Configuración de la plataforma y asignación de módulos actualizadas exitosamente!',
             ]);
         }
 

@@ -143,8 +143,9 @@
         
         <!-- 1. Encabezado de la Sección (Estilo institucional limpio) -->
         <div class="pb-5 border-b border-slate-200">
-            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
-                Configuración de la Plataforma SISIG
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
+                <i class="fas fa-sliders-h text-[#33FF57]"></i>
+                <span>Configuración de la Plataforma SISIG</span>
             </h1>
             <p class="text-xs text-slate-500 font-medium mt-1">
                 Administra la identidad corporativa de SENA Empresa, los textos legales e institucionales y las asignaciones y restricciones operativas para los editores.

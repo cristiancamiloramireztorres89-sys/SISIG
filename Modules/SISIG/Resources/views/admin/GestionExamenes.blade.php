@@ -5,7 +5,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-200">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-black text-[#343A40] tracking-tight flex items-center gap-2.5">
-                    <i class="fas fa-clipboard-list text-[#2E6F40]"></i>
+                    <i class="fas fa-clipboard-list text-[#33FF57]"></i>
                     <span>Gestión de Exámenes</span>
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl">
@@ -277,7 +277,7 @@
             <!-- Header Modal Limpio -->
             <div class="flex items-center justify-between pb-4 border-b border-slate-100">
                 <div class="flex items-center gap-3">
-                    <i class="fas fa-clipboard-list text-2xl text-sena-green" id="modal-icon"></i>
+                    <i class="fas fa-clipboard-list text-2xl text-[#33FF57] sisig-neon-icon" id="modal-icon"></i>
                     <div>
                         <h3 id="modal-title" class="text-base font-bold text-slate-800">Crear Examen Evaluativo</h3>
                         <p id="modal-subtitle" class="text-xs text-slate-500 mt-0.5">Configura las reglas de evaluación y aprobación del quiz</p>
@@ -359,7 +359,7 @@
                         Cancelar
                     </button>
                     <button type="submit" id="btn-submit" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-black text-[#1A2B4C] bg-[#33FF57] hover:bg-[#2ae049] shadow-md shadow-emerald-500/20 transition-all transform hover:-translate-y-0.5 cursor-pointer">
-                        <i class="fas fa-save text-xs text-[#1A2B4C]"></i> <span>Crear y gestionar preguntas</span>
+                        <i class="fas fa-save text-xs text-[#1A2B4C]"></i> <span>Guardar</span>
                     </button>
                 </div>
             </form>
@@ -463,7 +463,7 @@
                 // Modo Edición
                 title.textContent = 'Editar Examen Evaluativo';
                 subtitle.textContent = 'Modifica los parámetros y condiciones de este examen';
-                icon.className = 'fas fa-edit text-2xl text-sena-green';
+                icon.className = 'fas fa-edit text-2xl text-[#33FF57] sisig-neon-icon';
                 form.action = `{{ url(str_replace('.', '/', $routePrefix) . '/examenes') }}/${quiz.id_quiz}`;
                 method.innerHTML = '<input type="hidden" name="_method" value="PUT">';
 
@@ -486,14 +486,14 @@
                 // Modo Creación
                 title.textContent = 'Crear Examen Evaluativo';
                 subtitle.textContent = 'Configura las reglas de evaluación y aprobación del quiz';
-                icon.className = 'fas fa-clipboard-list text-2xl text-sena-green';
+                icon.className = 'fas fa-clipboard-list text-2xl text-[#33FF57] sisig-neon-icon';
                 form.action = "{{ route($routePrefix . '.examenes.store') }}";
                 method.innerHTML = '';
                 
                 document.getElementById('quiz-preguntas').value = 0; // Default
                 document.getElementById('quiz-fecha').value = '';
 
-                btnSubmit.innerHTML = '<i class="fas fa-save text-xs"></i> <span>Crear y gestionar preguntas</span>';
+                btnSubmit.innerHTML = '<i class="fas fa-save text-xs text-[#1A2B4C]"></i> <span>Guardar</span>';
                 quizOriginalSnapshot = null;
             }
             modal.classList.remove('hidden');

@@ -5,7 +5,7 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-200">
             <div>
                 <h1 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight flex items-center gap-2.5">
-                    <i class="fas fa-users-cog text-sena-green"></i>
+                    <i class="fas fa-users-cog text-[#33FF57]"></i>
                     <span>Gestión de Usuarios SISIG</span>
                 </h1>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1 max-w-3xl">
@@ -281,7 +281,7 @@
                 <div class="flex items-center gap-3">
                     <div id="user-modal-icon-wrapper" class="flex items-center justify-center flex-shrink-0">
                         <img id="user-modal-avatar-img" src="" alt="Avatar" class="w-10 h-10 rounded-full object-cover shadow-sm border border-slate-200 hidden">
-                        <i id="user-modal-icon" class="fas fa-user-plus text-2xl text-sena-green"></i>
+                        <i id="user-modal-icon" class="fas fa-user-plus text-2xl text-[#33FF57] sisig-neon-icon"></i>
                     </div>
                     <div>
                         <h3 id="user-modal-title" class="text-base font-bold text-slate-800">Registrar Nuevo Usuario</h3>
@@ -724,7 +724,7 @@
             document.getElementById('user-modal-subtitle').textContent = 'Creación de cuenta y vinculación a persona en el ERP';
             document.getElementById('user-modal-avatar-img').classList.add('hidden');
             const createIcon = document.getElementById('user-modal-icon');
-            createIcon.className = 'fas fa-user-plus text-2xl text-sena-green';
+            createIcon.className = 'fas fa-user-plus text-2xl text-[#33FF57] sisig-neon-icon';
             createIcon.classList.remove('hidden');
 
             const pwd = document.getElementById('user-password');
@@ -766,7 +766,7 @@
                         modalIcon.classList.add('hidden');
                     } else {
                         avatarImg.classList.add('hidden');
-                        modalIcon.className = 'fas fa-user-edit text-2xl text-amber-500';
+                        modalIcon.className = 'fas fa-user-edit text-2xl text-[#33FF57] sisig-neon-icon';
                         modalIcon.classList.remove('hidden');
                     }
 
